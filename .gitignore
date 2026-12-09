@@ -33,3 +33,4 @@ firmware/**/.pio/
 packages/workbench/sim/lvgl/
 packages/workbench/sim/sim.exe
 packages/workbench/sim/sim
+notes/

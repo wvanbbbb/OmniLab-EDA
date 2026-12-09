@@ -115,7 +115,7 @@
 
 ### 5.2 常用验证命令（严禁包含任何 git 命令）
 ```powershell
-# 在 d:\rea\jlc\omnilab-eda 根目录执行
+# 在 d:\rea\jlc 根目录执行
 pnpm install                 # 安装全部工作区依赖（自动遵守 serialport prebuild 策略）
 pnpm typecheck               # 全工作区 TypeScript 静态类型检查
 pnpm test                    # 全工作区 Vitest 测试套件

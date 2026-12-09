@@ -19,7 +19,7 @@
           "records": 2,
           "bom": false,
           "crlf": false,
-          "path": "D:/rea/jlc/omnilab-eda/eval/fixtures/jlc-555-breath/artifacts/jlc-555-breath-3c390f815db6/project-staging/panel/Panel1.epan2"
+          "path": "D:/rea/jlc/eval/fixtures/jlc-555-breath/artifacts/jlc-555-breath-3c390f815db6/project-staging/panel/Panel1.epan2"
         },
         "docs": [
           {
@@ -64,7 +64,7 @@
           "records": 2,
           "bom": false,
           "crlf": false,
-          "path": "D:/rea/jlc/omnilab-eda/eval/fixtures/jlc-555-breath/artifacts/jlc-555-breath-3c390f815db6/project-staging/pcb/PCB1.epcb2"
+          "path": "D:/rea/jlc/eval/fixtures/jlc-555-breath/artifacts/jlc-555-breath-3c390f815db6/project-staging/pcb/PCB1.epcb2"
         },
         "docs": [
           {
@@ -125,7 +125,7 @@
           "records": 1796,
           "bom": false,
           "crlf": false,
-          "path": "D:/rea/jlc/omnilab-eda/eval/fixtures/jlc-555-breath/artifacts/jlc-555-breath-3c390f815db6/project-staging/pcb/PCB2.epcb2"
+          "path": "D:/rea/jlc/eval/fixtures/jlc-555-breath/artifacts/jlc-555-breath-3c390f815db6/project-staging/pcb/PCB2.epcb2"
         },
         "docs": [
           {
@@ -617,7 +617,7 @@
           "records": 3106,
           "bom": false,
           "crlf": false,
-          "path": "D:/rea/jlc/omnilab-eda/eval/fixtures/jlc-555-breath/artifacts/jlc-555-breath-3c390f815db6/project-staging/sch/Schematic1/P1.esch2"
+          "path": "D:/rea/jlc/eval/fixtures/jlc-555-breath/artifacts/jlc-555-breath-3c390f815db6/project-staging/sch/Schematic1/P1.esch2"
         },
         "docs": [
           {
@@ -1182,7 +1182,7 @@
           "records": 90,
           "bom": false,
           "crlf": false,
-          "path": "D:/rea/jlc/omnilab-eda/eval/fixtures/jlc-555-breath/artifacts/jlc-555-breath-3c390f815db6/project-staging/sch/Schematic1_1/P1.esch2"
+          "path": "D:/rea/jlc/eval/fixtures/jlc-555-breath/artifacts/jlc-555-breath-3c390f815db6/project-staging/sch/Schematic1_1/P1.esch2"
         },
         "docs": [
           {

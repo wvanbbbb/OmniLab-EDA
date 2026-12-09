@@ -56,7 +56,7 @@ $x = & "D:\Program Files\LCEDA-Pro\lceda-pro.exe" doctor | Out-String
 ```
 
 此外：
-- 传递给 CLI 和 JSON 参数的路径统一使用**正斜杠**（如 `D:/rea/jlc/omnilab-eda/...`）；
+- 传递给 CLI 和 JSON 参数的路径统一使用**正斜杠**（如 `D:/rea/jlc/...`）；
 - 本机内置官方权威参考位于：`D:/Program Files/LCEDA-Pro/docs/cli-for-ai.md` 与 `D:/Program Files/LCEDA-Pro/docs/easyeda-cli.md`；
 - 建议将 `D:\Program Files\LCEDA-Pro` 加入用户环境变量 `PATH`，方便直接调用 `lceda-pro`。
 
