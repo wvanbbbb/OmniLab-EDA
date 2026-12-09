@@ -1,0 +1,81 @@
+import { expect, it, vi } from 'vitest'
+import { mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
+import { resolve, join } from 'node:path'
+import { createHash } from 'node:crypto'
+import { createSnapshot, rollbackSnapshot } from '../src/snapshot.js'
+import { CliRunner } from '../src/cli-runner.js'
+import { createEdaBridge } from '../src/index.js'
+
+it('atomically backs up and restores changed, deleted and added files with SHA-256 verification',async()=>{
+  const temp=await mkdtemp(resolve('.snapshot-test-'))
+  try {
+    const project=join(temp,'project'),root=join(temp,'.omnilab-snapshots')
+    await mkdir(join(project,'sch'),{recursive:true})
+    const bytes=Buffer.from([0,255,128,42]); await writeFile(join(project,'x.eprj3'),'{}');await writeFile(join(project,'sch','a.esch2'),bytes)
+    const snap=await createSnapshot(join(project,'x.eprj3'),root)
+    const manifest=JSON.parse(await readFile(join(root,snap.txId,'manifest.json'),'utf8'))
+    expect(manifest.files['sch/a.esch2']).toBe(createHash('sha256').update(bytes).digest('hex'))
+    await writeFile(join(project,'x.eprj3'),'changed');await rm(join(project,'sch'),{recursive:true});await writeFile(join(project,'added'),'extra')
+    await rollbackSnapshot(snap.txId,root)
+    expect(await readFile(join(project,'x.eprj3'),'utf8')).toBe('{}');expect(await readFile(join(project,'sch','a.esch2'))).toEqual(bytes)
+    await expect(readFile(join(project,'added'))).rejects.toThrow()
+    await rollbackSnapshot(snap.txId,root)
+  } finally {await rm(temp,{recursive:true,force:true})}
+})
+it('refuses a corrupt backup before modifying the current project',async()=>{
+  const temp=await mkdtemp(resolve('.snapshot-test-'))
+  try {
+    const project=join(temp,'project'),root=join(temp,'snapshots');await mkdir(project);await writeFile(join(project,'p.eprj3'),'{}')
+    const s=await createSnapshot(project,root);await writeFile(join(s.backupPath,'p.eprj3'),'corrupt');await writeFile(join(project,'p.eprj3'),'current')
+    await expect(rollbackSnapshot(s.txId,root)).rejects.toThrow(/hash|checksum/i)
+    expect(await readFile(join(project,'p.eprj3'),'utf8')).toBe('current')
+  }finally{await rm(temp,{recursive:true,force:true})}
+})
+it('rejects transaction path traversal',async()=>{
+  await expect(rollbackSnapshot('../escape')).rejects.toThrow(/transaction/i)
+})
+it('runs doctor through the configured executable and reads the real run-mode response',async()=>{
+  const executor=vi.fn(async(_file:string,args:string[])=>({stdout:JSON.stringify({ok:true,value:args[0]==='doctor'?{connected:true,bridgeVersion:'4.1.126',versionMatch:true}:{mode:'HALF_OFFLINE'}}),stderr:''}))
+  const runner=new CliRunner({executable:'D:\\Program Files\\LCEDA-Pro\\lceda-pro.exe',executor})
+  expect(await runner.doctor()).toEqual({connected:true,bridgeVersion:'4.1.126',versionMatch:true,runMode:'half_offline'})
+  expect(executor.mock.calls[0][0]).toBe('D:/Program Files/LCEDA-Pro/lceda-pro.exe')
+})
+it('normalizes source paths and preserves validation problems instead of treating a completed command as PASS',async()=>{
+  const executor=vi.fn(async()=>({stdout:JSON.stringify({ok:true,value:{ok:false,errorCount:1,warningCount:0,problems:[{line:3,field:'body',message:'invalid'}]}}),stderr:''}))
+  const result=await new CliRunner({executor}).validateSourceFile('D:\\test\\a.esch2')
+  expect(result.ok).toBe(false);expect(result.problems[0].line).toBe(3)
+  expect(executor.mock.calls[0]).toBeDefined()
+})
+it('accepts a valid source and environment executable override',async()=>{
+  vi.stubEnv('OMNILAB_LCEDA_CLI','D:\\custom\\lceda-pro.exe')
+  try {
+    const executor=vi.fn(async(_exe:string,_args:string[])=>({stdout:'{"ok":true,"value":{"valid":true,"errorCount":0,"warningCount":0,"problems":[]}}',stderr:''}))
+    expect((await new CliRunner({executor}).validateSourceFile('x.esch2')).ok).toBe(true)
+    expect(executor.mock.calls[0][0]).toBe('D:/custom/lceda-pro.exe')
+    expect(executor.mock.calls[0][1]).toEqual(['format','validate','--file','x.esch2','--fail-on-problem'])
+  }finally{vi.unstubAllEnvs()}
+})
+it.each(['not json','{"ok":false,"error":{"message":"offline"}}','{"ok":true,"value":{}}'])('rejects invalid or failed CLI envelopes: %s',async (stdout: string)=>{
+  const runner=new CliRunner({executor:async()=>({stdout,stderr:''})})
+  await expect(runner.validateSourceFile('a.esch2')).rejects.toThrow()
+})
+it('reads the installed CLI summary schema and passes lenient/report limits to the CLI',async()=>{
+  const executor=vi.fn(async(_exe:string,_args:string[])=>({stdout:JSON.stringify({ok:true,value:{ok:true,summary:{error:0,warning:1,info:0},problems:[{severity:'warning',message:'Missing CANVAS'}]}}),stderr:''}))
+  const result=await new CliRunner({executor}).validateSourceFile('legacy.epcb2',{lenient:true,maxProblems:1})
+  expect(result).toMatchObject({ok:true,errorCount:0,warningCount:1})
+  expect(executor.mock.calls[0][1]).toContain('--lenient');expect(executor.mock.calls[0][1]).toContain('--max-problems')
+})
+it('previews ECOs without writes and restores the whole project on editor or ERC failure',async()=>{
+  const temp=await mkdtemp(resolve('.snapshot-test-'))
+  try{
+    const project=join(temp,'project');await mkdir(project);const file=join(project,'p.eprj3');await writeFile(file,'{}')
+    const apply=vi.fn(async()=>{await writeFile(file,'modified')})
+    const bridge=createEdaBridge({snapshotRoot:join(temp,'snapshots'),editor:{apply,runErc:async()=>({errorCount:1,warningCount:0,items:[]}),runDrc:async()=>({errorCount:0,warningCount:0,items:[]})}})
+    const ops=[{op:'update_param' as const,targetRefDes:'R1',params:{value:'4.7k'},reason:'test preview'}]
+    expect((await bridge.applyEcoPatch(file,ops)).dryRun).toBe(true);expect(apply).not.toHaveBeenCalled()
+    await expect(bridge.applyEcoPatch(file,ops,{dryRun:false})).rejects.toThrow(/ERC/)
+    expect(await readFile(file,'utf8')).toBe('{}')
+    const unavailable=createEdaBridge()
+    await expect(unavailable.applyEcoPatch(file,ops,{dryRun:false})).rejects.toThrow(/adapter/)
+  }finally{await rm(temp,{recursive:true,force:true})}
+})

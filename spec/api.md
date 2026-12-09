@@ -86,11 +86,36 @@ export interface EcoPatchResult {
   drcAfter?: { errorCount: number; warningCount: number; items: Array<{ code: string; message: string; xMm?: number; yMm?: number }> }
 }
 
+export interface CircuitAuditFinding {
+  id: string
+  rule:
+    | 'UART_TX_RX_NOT_CROSSED'
+    | 'I2C_MISSING_PULLUP'
+    | 'CROSS_VOLTAGE_DOMAIN'
+    | 'MISSING_DECOUPLING_CAP'
+    | 'USB_MISSING_ESD'
+    | 'ESP32S3_OCTAL_PSRAM_CONFLICT'
+  severity: 'critical' | 'warning' | 'info'
+  message: string
+  refDes?: string[]
+  net?: string
+  fixHint: string
+  suggestedEco?: EcoPatchOperation[]
+}
+
+export interface CircuitAuditReport {
+  projectName: string
+  auditedAt: string
+  summary: { critical: number; warning: number; info: number }
+  findings: CircuitAuditFinding[]
+}
+
 export interface EdaBridge {
   doctor(): Promise<{ connected: boolean; bridgeVersion: string; versionMatch: boolean; runMode: 'online' | 'half_offline' | 'offline' }>
   validateSourceFile(filePath: string, options?: { lenient?: boolean; maxProblems?: number }): Promise<{ ok: boolean; errorCount: number; warningCount: number; problems: Array<{ line?: number; field?: string; message: string; hint?: string }> }>
   parseProject(eprj3Path: string): Promise<HardwareContextGraph>
   sliceSubgraph(hcg: HardwareContextGraph, domains: Array<'power' | 'uart' | 'i2c' | 'spi' | 'usb' | 'display'>): Partial<HardwareContextGraph>
+  auditCircuit(hcg: HardwareContextGraph): CircuitAuditReport
   createSnapshot(eprj3Path: string): Promise<EdaSnapshot>
   rollbackSnapshot(txId: string): Promise<void>
   applyEcoPatch(eprj3Path: string, ops: EcoPatchOperation[], options?: { dryRun?: boolean; runErc?: boolean; runDrc?: boolean }): Promise<EcoPatchResult>
