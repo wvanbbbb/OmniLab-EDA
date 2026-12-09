@@ -15,6 +15,7 @@
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { SerialPanel } from './SerialPanel.js'
+import { StudioShell } from './StudioShell.js'
 
 // 浏览器运行时 face（结构化镜像，仅镜像本文件用到的成员；PiP API 的 TS lib
 // 尚未包含 documentPictureInPicture）。
@@ -65,9 +66,9 @@ if (container !== null) {
   const root = createRoot(container)
   if (!inPip && pipApi !== undefined) {
     root.render(
-      createElement(SerialPanel, { onFloat: () => { void openFloatingPip().catch(() => undefined) } }),
+      createElement(StudioShell, { onFloat: () => { void openFloatingPip().catch(() => undefined) } }),
     )
   } else {
-    root.render(createElement(SerialPanel))
+    root.render(createElement(inPip ? SerialPanel : StudioShell))
   }
 }

@@ -77,7 +77,7 @@ export function buildWindowHtml(): string {
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<title>OmniLab-EDA 硬件调试工作台</title>',
     '<style>',
-    'html, body { margin: 0; padding: 0; height: 100%; background: #f9fafb; }',
+    'html, body { margin: 0; padding: 0; height: 100%; background: #0c0f14; }',
     '#root { height: 100%; }',
     '</style>',
     '</head>',

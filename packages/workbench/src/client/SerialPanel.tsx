@@ -30,6 +30,7 @@ import {
 } from './console-logic.js'
 import type { SerialPrefs, ProtocolPrefsConfig, ToolsPrefsConfig, UsbPrefsConfig, NetPrefsConfig } from './prefs.js'
 import { ToolsPanel } from './ToolsPanel.js'
+import type { StudioPanelMode } from './studio-state.js'
 import './serial.css'
 
 // Browser-runtime faces (no DOM lib in this TS program — same pattern as prefs.ts / ws.ts).
@@ -184,16 +185,20 @@ export interface SerialPanelProps {
    * 注入）；缺省（侧栏挂载）时按钮隐藏——PiP 必须从独立窗口文档请求，侧栏不能发起。
    */
   onFloat?: () => void
+  /** Studio owns navigation; standalone callers retain the original chrome and modes. */
+  controlledMode?: StudioPanelMode
+  studioChrome?: boolean
 }
 
-export function SerialPanel({ pushToAgent, onFloat }: SerialPanelProps) {
-  const [state, setState] = useState<PanelState>({
+export function SerialPanel({ pushToAgent, onFloat, controlledMode, studioChrome = false }: SerialPanelProps) {
+  const [panelState, setState] = useState<PanelState>({
     ports: [], status: { connected: false }, error: null, notice: null, hexMode: false, showTs: true, consoleFontFamily: '', consoleFontSize: 0, consoleBgColor: '', sendBoxHeight: 0, lastConfig: initialConfig, signals: { dtr: false, rts: false }, wsDown: false,
     assistantMode: 'serial', ble: initialBle, bleBusy: false, bleSupported: isBleSupported(), bleAllowlist: [], bleAllowInput: '',
     usb: initialUsb, usbBusy: false, usbSupported: hidAvailable(),
     protocolView: 'console', protocolConfig: { dissectorId: 'none' }, usbConfig: undefined, toolsConfig: undefined,
     netConnections: [], netConfig: undefined,
   })
+  const state: PanelState = controlledMode === undefined ? panelState : { ...panelState, assistantMode: controlledMode }
   const [consoleState, setConsoleState] = useState<ConsoleState>(initialConsole)
   const [selection, setSelection] = useState<SelectionRange | undefined>(undefined)
   const [feedPreview, setFeedPreview] = useState<FeedPreview | null>(null)
@@ -1320,11 +1325,11 @@ export function SerialPanel({ pushToAgent, onFloat }: SerialPanelProps) {
   }
 
   return (
-    <div className="dsh-serial-panel" ref={panelRef}>
+    <div className={`dsh-serial-panel${studioChrome ? ' dsh-serial-studio' : ''}`} ref={panelRef}>
       {/* 任务 7.11 B①：顶部横幅——亮蓝实底、白字标题「串口调试」+ wsDown 小警示；
           既有状态行（任务 7.9：6px dot 徽章 + 键值对）整体迁入横幅，内容零改动，
           纯展示结构包裹——不涉及状态/事件/逻辑 */}
-      <div className="dsh-serial-header">
+      {!studioChrome && <div className="dsh-serial-header">
         <span className="dsh-serial-title">串口调试</span>
         <div className="dsh-serial-status">
           <span aria-hidden="true" className={state.status.connected ? 'dsh-serial-status-dot' : 'dsh-serial-status-dot dsh-serial-status-dot-dim'} />
@@ -1350,12 +1355,12 @@ export function SerialPanel({ pushToAgent, onFloat }: SerialPanelProps) {
             title="在独立窗口打开串口面板（与侧栏并存，各自连接推送）" aria-label="弹出独立窗口"
             onClick={() => { window.open('/serial/window', 'dsh-serial-window', 'width=760,height=640') }}>⧉ 弹出</button>
         </span>
-      </div>
+      </div>}
       {/* 任务 7.15 A + 7.18：串口/蓝牙/USB 模式 segmented 切换（role=tablist +
           aria-selected）。切换仅切视图不断连——串口连接、BLE 连接与 USB HID 连接
           各自独立保持，控制台/工具条/背景色/伸缩/时间戳/字体/状态条全复用（同一
           consoleState 管线）。 */}
-      <div className="dsh-serial-mode-tabs" role="tablist" aria-label="助手模式">
+      {!studioChrome && <div className="dsh-serial-mode-tabs" role="tablist" aria-label="助手模式">
         <button
           type="button"
           role="tab"
@@ -1398,7 +1403,7 @@ export function SerialPanel({ pushToAgent, onFloat }: SerialPanelProps) {
           className={`dsh-serial-mode-tab${state.assistantMode === 'nuttx' ? ' dsh-serial-mode-tab-active' : ''}`}
           onClick={() => setAssistantMode('nuttx')}
         >NuttX</button>
-      </div>
+      </div>}
       {/* 任务 7.10 A：banner 加关闭按钮；自动消失与 timer 清理见上方 effect */}
       {state.error && (
         <div className="dsh-serial-error" role="alert">

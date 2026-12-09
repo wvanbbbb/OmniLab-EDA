@@ -55,10 +55,10 @@ describe('buildWindowHtml (任务 7.13 B②：独立窗口 HTML 壳契约)', () 
     expect(html).not.toMatch(/https?:\/\//)
     expect(html.match(/<script/g)).toHaveLength(1)
   })
-  it('浅色底 + #root 满高（面板 height:100% 契约）', () => {
+  it('深色加载底 + #root 满高（面板 height:100% 契约）', () => {
     const html = buildWindowHtml()
     expect(html).toContain('#root { height: 100%; }')
-    expect(html).toContain('background: #f9fafb')
+    expect(html).toContain('background: #0c0f14')
   })
 })
 
