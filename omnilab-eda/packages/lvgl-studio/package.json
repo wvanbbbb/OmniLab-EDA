@@ -1,0 +1,7 @@
+{
+  "name": "@omnilab-eda/lvgl-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "LVGL screen UI Spec-to-Code generator and headless real-LVGL snapshot renderer"
+}

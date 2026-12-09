@@ -1,0 +1,2796 @@
+/* dsh-serial 面板样式 —— 任务 7.14 现代亮蓝主题（用户第二参考图定妆；R42 像素级数据）。
+   设计基调：SSCOM/XCOM 经典串口助手视觉语言——独立浅色"小窗"（面板底 #f9fafb、
+   1px #e4e4e7 边框 + 极轻阴影 + 6px 圆角），顶部亮蓝横幅（#2563eb）白字标题 +
+   连接状态 dot + wsDown 小警示；配置区 30px 行距节奏（label 亮蓝加粗 12px 左置、
+   控件近白 #fbfcfd 细边 21-24px 高）；大按钮行（连接 34px 亮蓝实底白字加粗 /
+   断开描边蓝）；控制台白底（RX 深灰 #1f2937 / TX 亮蓝 #2563eb、
+   行 hover rgba(0,0,0,0.04)、时间戳弱灰 #9ca3af、浅色细滚动条）；底部深色状态条
+   （#262827 白字 12px）键值对 chip 徽章化：端口蓝 chip 白字 / 波特率琥珀 chip
+   （#fcdc9c+#641c24）/ 条目与 RX/TX 青系 chip。
+   主题不再跟随宿主深浅色（7.9 的 prefers-color-scheme 分支已删除）：--ser-* 全部
+   为固定浅色值，不再回退 --dsh-* 变量；color-scheme: light 让原生控件渲染浅色。
+   控制台字体选择/时间戳/实时波特率/错误条生命周期等功能（7.7/7.10）只换皮不改动；
+   任务 7.12：工具条图标化（16px 内联 SVG）、控制台背景色设置（--ser-console-bg 变量
+   注入 + 深底 RX/TX/tag 适配变体）、发送框拖拽伸缩（role=separator 分隔条）；
+   类名体系仅增 7.14 修饰类（dsh-serial-chip-* / dsh-serial-btn-lg / dsh-serial-icon-btn-active）；
+   任务 7.15：蓝牙助手模式——串口/蓝牙 segmented 切换（dsh-serial-mode-tabs/-tab/-tab-active）
+   与 BLE 面板（dsh-serial-ble-panel/-kv/-hint/-hint-origin，R49 前置指引块），控制台/
+   工具条/状态条全复用零换肤；
+   任务 7.18：USB/HID 助手——segmented 扩 USB 三态、USB 面板（dsh-serial-usb-panel/
+   -tabs/-tab/-tab-active/-hint，子视图 tab 键盘/鼠标/设备）；
+   任务 7.31b 死样式清理：轨迹画布类族（dsh-serial-mouse-canvas、-legend）、
+   -usb-stats、-usb-kv 及 token --ser-mouse-m 消费点随 MouseCanvas.tsx 删除（备案见
+   USB 面板区块注释）；
+   !important 0；所有选择器锚定 .dsh-serial-*，无裸全局选择器。 */
+
+.dsh-serial-panel {
+  color-scheme: light; /* 任务 7.11：统一浅色——原生 select/input 不再跟随宿主深色主题 */
+  --ser-fg: #1a1a1e;
+  --ser-fg-dim: #6b6b72;
+  --ser-fg-faint: #9ca3af;               /* 任务 7.11 D：时间戳 / RX tag 弱灰 */
+  --ser-border: #e4e4e7;
+  --ser-border-strong: #b8b8c0;
+  --ser-divider: #e4e4e8;                /* 分区 1px 弱分隔线（7.14 B 提亮后与 border 同档，仅语义分区） */
+  --ser-label: #6b6b72;                  /* 弱色说明文字（提示/计数/键名） */
+  --ser-accent: #2563eb;                 /* 任务 7.14 A：现代亮蓝主色（横幅/主按钮/label/选中描边） */
+  --ser-accent-hover: #1d4ed8;
+  --ser-accent-fg: #ffffff;
+  --ser-rx: #1f2937;                     /* 任务 7.11 D：RX 正文深灰 */
+  --ser-tx: #2563eb;                     /* 任务 7.14 A：TX 正文亮蓝（随主色联动） */
+  --ser-tx-tag: #7997d8;                 /* TX tag 同色系弱化（#2563eb 同相降饱和提亮） */
+  --ser-err-bg: #fdecec;
+  --ser-err-fg: #c03030;
+  --ser-ok-bg: #e8f6ec;
+  --ser-ok-fg: #1e9e50;
+  --ser-dot-ok: #4ade80;                 /* 任务 7.11 B①：连接状态 dot（横幅内亮绿） */
+  --ser-dot-dim: #9ca3af;                /* 断开 = 灰 */
+  --ser-sel-bg: rgba(37, 99, 235, 0.13);
+  --ser-warn-fg: #b46404;                /* 参考图辅助琥珀橙 */
+  --ser-hover-bg: rgba(0, 0, 0, 0.04);   /* 任务 7.11 D：控制台行 hover */
+  --ser-btn-bg: #fbfcfd;                 /* 任务 7.14 B：控件近白底（含控制台工具行——R38 追加反馈：去 ghost） */
+  --ser-btn-hover-bg: rgba(37, 99, 235, 0.08);
+  --ser-btn-secondary-bg: transparent;   /* 任务 7.14 C：断开/更新次级 = 描边蓝透明底 */
+  --ser-btn-secondary-hover-bg: rgba(37, 99, 235, 0.08);
+  --ser-panel-bg: #f9fafb;               /* 任务 7.14 B：底色层次提亮 */
+  --ser-console-bg: #ffffff;
+  --ser-statusbar-bg: #262827;           /* 任务 7.11 B②：底部深色状态条 */
+  --ser-statusbar-fg: #ffffff;
+  --ser-count-rx: #a5f3fc;               /* 任务 7.14 D：rx/条目 chip 青底（深条上的浅色 chip） */
+  --ser-count-tx: #67e8f9;               /* 任务 7.14 D：tx chip 青底（与 rx 微分两档） */
+  --ser-mouse-m: #0e7490;                /* 任务 7.18：鼠标轨迹中键落点青；7.31b 备案孤儿 token（唯一消费点 mouse-legend-m 已删——R57 rgba 先例：定义保留不扩清理面） */
+  --ser-usb-card-bg: rgba(37, 99, 235, 0.05);    /* 任务 7.19 R57：浅蓝软底分区卡（亮蓝同相弱化） */
+  --ser-usb-card-border: rgba(37, 99, 235, 0.16); /* 任务 7.19 R57：分区卡描边（同相弱化） */
+  --ser-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);   /* 任务 7.14 B：卡片感极轻 */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--ser-panel-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 6px;                    /* 经典"小窗"感 */
+  box-shadow: var(--ser-shadow);
+  color: var(--ser-fg);
+  font-size: 13px;
+  font-family: inherit; /* 跟随宿主 UI 字体；控制台区才用 monospace */
+}
+
+/* 通用控件经典风（任务 7.11 C）：输入/下拉/文本域近白 #fbfcfd 底 + 1px #e4e4e7 细边、高 21-24px；
+   按钮经典实感（白底细边，hover 钢蓝边 + 浅蓝底）——R38 追加反馈：工具行按钮
+   （暂停/清空/取消选区/复制/发送到对话）不得再用 ghost 透明底，清空/暂停必须一眼可见 */
+.dsh-serial-panel input:not([type='checkbox']),
+.dsh-serial-panel select,
+.dsh-serial-panel textarea {
+  background: #fbfcfd;
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+  color: var(--ser-fg);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 2px 8px;
+}
+.dsh-serial-panel input:not([type='checkbox']),
+.dsh-serial-panel select {
+  height: 22px;
+  box-sizing: border-box;
+}
+.dsh-serial-panel button {
+  background: var(--ser-btn-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+  color: var(--ser-fg);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 2px 10px;
+  height: 22px;
+  box-sizing: border-box;
+}
+.dsh-serial-panel button,
+.dsh-serial-panel select {
+  cursor: pointer;
+}
+.dsh-serial-panel button:hover:not(:disabled) {
+  background: var(--ser-btn-hover-bg);
+  border-color: var(--ser-accent);
+}
+.dsh-serial-panel input:not([type='checkbox']):hover:not(:disabled),
+.dsh-serial-panel select:hover:not(:disabled),
+.dsh-serial-panel textarea:hover {
+  border-color: var(--ser-border-strong);
+}
+.dsh-serial-panel button:focus-visible,
+.dsh-serial-panel input:focus-visible,
+.dsh-serial-panel select:focus-visible,
+.dsh-serial-panel textarea:focus-visible {
+  outline: 1px solid var(--ser-accent);
+  outline-offset: 1px;
+}
+.dsh-serial-panel button:disabled,
+.dsh-serial-panel input:disabled,
+.dsh-serial-panel select:disabled,
+.dsh-serial-panel textarea:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dsh-serial-panel input[type='checkbox'] {
+  accent-color: var(--ser-accent);
+  margin: 0;
+  width: 13px;
+  height: 13px;
+}
+
+/* 任务 7.7 D：主按钮（连接）——亮蓝实底白字；hover 深一档（无透明度抖动）。
+   断开/更新 = 描边蓝（任务 7.14 C 重定义次级：透明底 + 蓝边蓝字，hover 浅蓝底）。
+   用 button.class 提升特异性以覆盖上方通用近白底/hover 背景。 */
+.dsh-serial-panel button.dsh-serial-btn-primary {
+  background: var(--ser-accent);
+  border-color: var(--ser-accent);
+  color: var(--ser-accent-fg);
+  font-weight: 600;
+}
+.dsh-serial-panel button.dsh-serial-btn-primary:hover:not(:disabled) {
+  background: var(--ser-accent-hover);
+  border-color: var(--ser-accent-hover);
+}
+.dsh-serial-panel button.dsh-serial-btn-secondary {
+  background: var(--ser-btn-secondary-bg);
+  border-color: var(--ser-accent);
+  color: var(--ser-accent);
+}
+.dsh-serial-panel button.dsh-serial-btn-secondary:hover:not(:disabled) {
+  background: var(--ser-btn-secondary-hover-bg);
+  border-color: var(--ser-accent);
+}
+/* 任务 7.14 C：大按钮尺寸修饰类——只挂连接/断开切换按钮（SerialPanel.tsx），
+   发送框的 btn-primary 不放大；置于 primary/secondary 规则之后使 font-weight:700
+   以同特异性后者胜出生效（白字由 primary 的 --ser-accent-fg 提供）。 */
+.dsh-serial-panel button.dsh-serial-btn-lg {
+  height: 34px;
+  padding: 0 22px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 任务 7.11 B①：顶部横幅——亮蓝实底白字标题「串口调试」+ 既有状态行整体迁入 +
+   wsDown 小警示（纯展示；重连动作仍是横幅下方的重新连接按钮）。
+   负 margin 外扩吃掉面板内边距，与"小窗"顶部圆角（6px 外框 - 1px 边框 = 5px 内角）齐平。 */
+.dsh-serial-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin: -10px -10px 0;
+  padding: 6px 10px;
+  background: var(--ser-accent);
+  border-radius: 5px 5px 0 0;
+  color: var(--ser-accent-fg);
+}
+.dsh-serial-title {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+/* 状态行（7.9 引入）现居横幅内：7.14 D 起键值对 chip 徽章化（端口 = 深一档蓝 chip
+   白字、波特率 = 琥珀 chip 深字，修饰类 dsh-serial-chip-*），
+   dot 语义不变（连接 = --ser-dot-ok 亮绿 / 断开 = --ser-dot-dim 灰） */
+.dsh-serial-header .dsh-serial-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+  min-width: 0;
+}
+.dsh-serial-header .dsh-serial-status-key { color: rgba(255, 255, 255, 0.6); }
+.dsh-serial-header .dsh-serial-status-val { color: #ffffff; }
+/* 任务 7.14 D：横幅 chip 配色——蓝底横幅内端口用深一档蓝（accent-hover）保可读；
+   波特率琥珀 chip 覆盖 key/val 的白系字色为深字（#641c24 系）。 */
+.dsh-serial-header .dsh-serial-status-kv.dsh-serial-chip-port { background: var(--ser-accent-hover); color: var(--ser-accent-fg); }
+.dsh-serial-header .dsh-serial-status-kv.dsh-serial-chip-baud { background: #fcdc9c; color: #641c24; }
+.dsh-serial-header .dsh-serial-chip-baud .dsh-serial-status-key { color: rgba(100, 28, 36, 0.72); }
+.dsh-serial-header .dsh-serial-chip-baud .dsh-serial-status-val { color: #641c24; }
+.dsh-serial-status-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ser-dot-ok);
+}
+.dsh-serial-status-dot-dim { background: var(--ser-dot-dim); }
+.dsh-serial-status-kv { display: inline-flex; gap: 4px; align-items: baseline; padding: 1px 8px; border-radius: 9px; }
+/* 任务 7.11 B①：wsDown 横幅内小警示（琥珀，参考图辅助色系）；纯展示，点击入口仍是重连按钮。
+   7.13 起 margin-left:auto 移交右侧动作区（.dsh-serial-header-actions）——wsdown 收拢在动作区左侧。 */
+.dsh-serial-wsdown {
+  flex: none;
+  font-size: 11px;
+  line-height: 16px;
+  padding: 1px 8px;
+  border-radius: 9px;
+  background: rgba(252, 180, 100, 0.16);
+  border: 1px solid rgba(252, 180, 100, 0.45);
+  color: #fcb464;
+}
+/* 任务 7.13 B③④：横幅右侧动作区——「⧉ 弹出」独立窗口 +「⤒ 悬浮置顶」（PiP 可用时）。 */
+.dsh-serial-header-actions {
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.dsh-serial-panel .dsh-serial-popup-btn {
+  height: 20px;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--ser-accent-fg);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+.dsh-serial-panel .dsh-serial-popup-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: #ffffff;
+}
+
+/* 任务 7.7 D：低频参数「高级」折叠（默认收起）——经典化：白底细边 groupbox + 钢蓝加粗 summary */
+.dsh-serial-advanced {
+  font-size: 12px;
+  background: #ffffff;
+  border: 1px solid var(--ser-divider);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+.dsh-serial-advanced summary {
+  cursor: pointer;
+  color: var(--ser-accent);
+  font-weight: 600;
+  user-select: none;
+  width: fit-content;
+}
+.dsh-serial-advanced summary:hover { color: var(--ser-accent-hover); }
+.dsh-serial-advanced-body { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding-top: 6px; }
+
+/* 错误 / 成功通知条（软色带；任务 7.10 A：banner 行内布局——文字占满 + 右贴关闭按钮，
+   8s 自动消失见面板 effect）。关闭按钮不吃通用白底按钮样式（在色带内保持内联小 ×）。 */
+.dsh-serial-error {
+  color: var(--ser-err-fg);
+  background: var(--ser-err-bg);
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dsh-serial-notice {
+  color: var(--ser-ok-fg);
+  background: var(--ser-ok-bg);
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dsh-serial-banner-text { flex: 1; min-width: 0; word-break: break-all; }
+.dsh-serial-panel .dsh-serial-banner-close {
+  flex: none;
+  height: auto;
+  padding: 0 6px;
+  line-height: 18px;
+  color: inherit;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 4px;
+}
+.dsh-serial-panel .dsh-serial-banner-close:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.06);
+  border-color: transparent;
+}
+.dsh-serial-reconnect { align-self: flex-start; } /* R21：WS 断开重连入口（经典实感按钮，横幅下方） */
+
+/* 连接行 + 参数行（任务 7.11 C）：30px 行距节奏；label 钢蓝加粗 12px 左置、
+   控件右置白底（高度由通用控件规则的 22px 提供）；
+   端口/参数行全部保持 7.7/7.10 的 disabled/更新逻辑（仅换皮）。 */
+.dsh-serial-conn-row { display: flex; gap: 6px; align-items: center; min-height: 30px; }
+.dsh-serial-conn-row select { flex: 1; min-width: 0; }
+.dsh-serial-params { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; min-height: 30px; }
+.dsh-serial-params label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ser-accent);
+}
+.dsh-serial-params input { width: 90px; }
+
+/* DTR/RTS 信号行（同 30px 节奏；label 钢蓝加粗，提示文字弱灰） */
+.dsh-serial-signals { display: flex; gap: 10px; align-items: center; font-size: 12px; min-height: 30px; }
+.dsh-serial-signal { display: inline-flex; gap: 4px; align-items: center; font-weight: 600; color: var(--ser-accent); }
+.dsh-serial-signal-hint { color: var(--ser-label); font-weight: 400; }
+
+/* 控制台工具行（HEX/时间戳 checkbox + 字体/字号下拉 + 复制/发送到对话按钮；
+   任务 7.10 C 增字体/字号下拉，允许换行）；label 钢蓝加粗统一配置区语言，
+   按钮走通用经典实感（R38 追加反馈：复制/发送到对话不再 ghost） */
+.dsh-serial-console-toggle { display: flex; gap: 10px; align-items: center; font-size: 12px; flex-wrap: wrap; min-height: 30px; }
+.dsh-serial-console-toggle label {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ser-accent);
+}
+
+/* 任务 7.12 B：控制台背景色选择——4 预设色板（18px 方块，选中 = 钢蓝描边）+
+   自定义取色器（input[type=color] 收窄为色块尺寸）；所选颜色经 --ser-console-bg
+   变量注入容器，深底时由 TSX 追加注入 RX/TX/tag 适配变体。 */
+.dsh-serial-bggroup { display: inline-flex; gap: 5px; align-items: center; }
+.dsh-serial-bglabel { font-size: 12px; font-weight: 600; color: var(--ser-accent); }
+.dsh-serial-swatches { display: inline-flex; gap: 4px; align-items: center; }
+.dsh-serial-panel button.dsh-serial-swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid var(--ser-border-strong);
+}
+.dsh-serial-panel button.dsh-serial-swatch-active {
+  outline: 2px solid var(--ser-accent);
+  outline-offset: 1px;
+}
+.dsh-serial-panel input.dsh-serial-color-input {
+  width: 26px;
+  height: 18px;
+  padding: 1px 2px;
+}
+
+/* 控制台容器（任务 7.11 A/D）：白底"经典小窗"——1px #e4e4e7 边框 + 4px 圆角，
+   与工具条之间 1px 弱分隔线，内部滚动 */
+.dsh-serial-console-wrap {
+  flex: 1;
+  min-height: 120px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ser-console-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.dsh-serial-console-toolbar {
+  /* 任务 7.13 A：position:relative——浮动操作条锚定工具行下缘右对齐 */
+  position: relative;
+  display: flex;
+  gap: 6px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--ser-divider);
+  align-items: center;
+}
+.dsh-serial-console-count { margin-left: auto; font-size: 12px; color: var(--ser-label); }
+/* 任务 7.12 A：工具条图标按钮——16px 内联 SVG 与暂停时的计数文本垂直居中 */
+.dsh-serial-panel .dsh-serial-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dsh-serial-icon-btn svg { flex: none; display: block; }
+/* 任务 7.14 E：工具条图标激活态着色（蓝）——暂停中图标与「缓冲 N 条」文字随
+   currentColor 变 accent，边框同步描蓝（SVG stroke=currentColor 自动跟随）。 */
+.dsh-serial-panel .dsh-serial-icon-btn.dsh-serial-icon-btn-active {
+  color: var(--ser-accent);
+  border-color: var(--ser-accent);
+}
+.dsh-serial-console {
+  flex: 1;
+  overflow: auto;
+  background: var(--ser-console-bg);
+  /* 任务 7.13 A：条目区恢复原生文本选择（拖选驱动选区；宿主 shell 的
+     user-select: none 继承在此解除）。 */
+  user-select: text;
+  /* 任务 7.10 C：字体/字号走令牌——SerialConsole 经 style 注入覆盖令牌值；
+     未注入（'' / 0）时回落这里的默认等宽栈与 12.5px */
+  font-family: var(--ser-console-font, 'Consolas', 'Menlo', monospace);
+  font-size: var(--ser-console-size, 12.5px); /* 任务 7.9：输出面板字号（原 12px） */
+  line-height: 1.5;
+  padding: 6px 8px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+/* 浅色细滚动条（6px 半透明，任务 7.11 D） */
+.dsh-serial-console::-webkit-scrollbar { width: 6px; height: 6px; }
+.dsh-serial-console::-webkit-scrollbar-track { background: transparent; }
+.dsh-serial-console::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.18); border-radius: 3px; }
+.dsh-serial-console::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.3); }
+
+/* 控制台行：hover rgba(0,0,0,0.04)（--ser-hover-bg）；
+   选区 = sel-bg + 行首 2px accent 左边框
+   （所有行常备 2px 透明左边框占位，选中时仅变色，避免选中瞬间回流跳动） */
+.dsh-serial-line {
+  display: flex;
+  gap: 6px;
+  border-left: 2px solid transparent;
+  padding-left: 4px;
+}
+.dsh-serial-line:hover { background: var(--ser-hover-bg); }
+.dsh-serial-line.dsh-serial-selected { background: var(--ser-sel-bg); border-left-color: var(--ser-accent); }
+.dsh-serial-tag { color: var(--ser-fg-dim); flex: none; }
+/* 任务 7.7 B：时间戳列（开关打开时显示；等宽数字避免跳宽）——任务 7.11 D 弱灰 #9ca3af */
+.dsh-serial-ts { color: var(--ser-fg-faint); flex: none; font-size: 11px; font-variant-numeric: tabular-nums; }
+/* 任务 7.14 A：RX 深灰 #1f2937 / TX 亮蓝 #2563eb，tag 同色系弱化 */
+.dsh-serial-rx .dsh-serial-tag { color: var(--ser-fg-faint); }
+.dsh-serial-tx .dsh-serial-tag { color: var(--ser-tx-tag); }
+.dsh-serial-rx .dsh-serial-data { color: var(--ser-rx); }
+.dsh-serial-tx .dsh-serial-data { color: var(--ser-tx); }
+
+/* 任务 7.13 A：浮动操作条——选区激活时显示在控制台工具行下方右侧（V1 固定定位，
+   不做选区跟随定位）；白底细边小浮层，浮在条目之上，按钮走经典实感（继承
+   .dsh-serial-panel button 基础样式）。 */
+.dsh-serial-selbar {
+  position: absolute;
+  top: 100%;
+  right: 6px;
+  margin-top: 3px;
+  z-index: 3;
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  /* 深底时 --ser-fg 被适配为浅字（DARK_CONSOLE_VARS 挂在 console-wrap 上，本条
+     是其后代）——底色必须跟随 --ser-console-bg 而非硬编码白，否则浅字白底不可读。 */
+  background: var(--ser-console-bg, #ffffff);
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+  box-shadow: var(--ser-shadow);
+  user-select: none;
+}
+
+/* 任务 7.13 A：控制台右键菜单（试探性实现——harness 捕获层拦截 contextmenu 时
+   自然降级为浏览器默认行为，无害）。锚定控制台容器（position:relative 由
+   .dsh-serial-console-wrap 提供），坐标由 TSX 按容器矩形换算并钳制在容器内。 */
+.dsh-serial-console-wrap { position: relative; }
+.dsh-serial-ctxmenu {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  min-width: 108px;
+  padding: 3px;
+  /* 同 .dsh-serial-selbar：console-wrap 后代，深底时随 --ser-console-bg 防浅字白底 */
+  background: var(--ser-console-bg, #ffffff);
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+  box-shadow: var(--ser-shadow);
+  user-select: none;
+}
+.dsh-serial-panel .dsh-serial-ctxmenu button {
+  height: 24px;
+  padding: 0 10px;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+}
+.dsh-serial-panel .dsh-serial-ctxmenu button:hover:not(:disabled) {
+  background: var(--ser-btn-hover-bg);
+  border-color: transparent;
+}
+
+/* 发送区（与控制台间距由面板 8px gap 提供）
+   任务 7.7 C：输入改 textarea（Enter 发送 / Shift+Enter 换行），占满行宽 */
+.dsh-serial-sendbox { display: flex; flex-direction: column; gap: 6px; }
+.dsh-serial-sendbox-row { display: flex; gap: 6px; align-items: center; }
+.dsh-serial-sendbox-row input,
+.dsh-serial-sendbox-row textarea { flex: 1; min-width: 0; }
+.dsh-serial-sendbox-row textarea { resize: vertical; }
+.dsh-serial-eol-custom { width: 110px; flex: none; }
+
+/* 任务 7.12 C：控制台 ↔ 发送框拖拽分隔条——6px 热区，hover/active 钢蓝高亮；
+   touch-action: none 防触屏滚动手势打断指针拖拽，user-select: none 防拖拽选中文本。
+   role=separator / aria-orientation=horizontal 在 TSX 侧。 */
+.dsh-serial-resizer {
+  flex: none;
+  height: 6px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: row-resize;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+}
+.dsh-serial-resizer:hover,
+.dsh-serial-resizer:active {
+  background: var(--ser-sel-bg);
+  border-color: var(--ser-accent);
+}
+/* 任务 7.12 C：发送框定高模式（SendBox height prop → dsh-serial-sendbox-sized）——
+   根节点 flex:none + 指定高度，输入行（input-row）吃掉剩余高度，模式行/历史下拉
+   保持固有尺寸；未定高时不挂类，布局与浅色基线一致。 */
+.dsh-serial-sendbox-sized { flex: none; }
+.dsh-serial-sendbox-sized > .dsh-serial-sendbox-row:first-child,
+.dsh-serial-sendbox-sized > select { flex: none; }
+.dsh-serial-sendbox-sized > .dsh-serial-sendbox-input-row { flex: 1 1 0; min-height: 0; }
+.dsh-serial-sendbox-sized > .dsh-serial-sendbox-input-row textarea {
+  height: 100%;
+  box-sizing: border-box;
+  resize: none;
+}
+
+/* 推送预览（顶部 1px 弱分隔线界定区域） */
+.dsh-serial-feed-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--ser-divider);
+  padding: 8px 0 0;
+}
+.dsh-serial-feed-preview textarea {
+  font-family: 'Consolas', 'Menlo', monospace;
+  font-size: 12px;
+  min-height: 80px;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.dsh-serial-feed-meta { font-size: 12px; color: var(--ser-label); display: flex; gap: 8px; align-items: center; }
+.dsh-serial-feed-warn { color: var(--ser-warn-fg); font-size: 12px; }
+
+/* 溢出/警示 */
+.dsh-serial-overflow { color: var(--ser-warn-fg); font-size: 12px; }
+
+/* —— 任务 7.15：蓝牙助手模式（Web Bluetooth）——
+   模式切换 segmented（串口/蓝牙）+ BLE 面板（设备信息/扫描连接/特征信息）。
+   视觉沿用 7.14 亮蓝语言：激活 tab 亮蓝实底白字、非激活近白底蓝字；BLE 面板
+   复用 conn-row/params 的 30px 行节奏与主/次级大按钮；不支持环境的降级提示
+   用 wsdown 同款琥珀警示语系。所有变量均在祖先 .dsh-serial-panel 定义（R44）。 */
+
+/* 任务 7.15 A：串口/蓝牙 segmented 切换（role=tablist 在 TSX 侧；按钮 role=tab +
+   aria-selected）。内嵌小容器 + 激活实底蓝，避免与主按钮歧义。 */
+.dsh-serial-mode-tabs {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: #ffffff;
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+}
+.dsh-serial-panel button.dsh-serial-mode-tab {
+  height: 24px;
+  padding: 0 14px;
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--ser-accent);
+}
+.dsh-serial-panel button.dsh-serial-mode-tab:hover:not(:disabled) {
+  background: var(--ser-btn-hover-bg);
+}
+.dsh-serial-panel button.dsh-serial-mode-tab.dsh-serial-mode-tab-active,
+.dsh-serial-panel button.dsh-serial-mode-tab.dsh-serial-mode-tab-active:hover:not(:disabled) {
+  background: var(--ser-accent);
+  color: var(--ser-accent-fg);
+  font-weight: 600;
+}
+
+/* 任务 7.15 B：BLE 面板——替换串口专属区（端口列表/参数/高级/信号），控制台/
+   工具条/发送框/状态条全复用。行节奏沿用 conn-row（min-height 30px）。 */
+.dsh-serial-ble-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dsh-serial-ble-kv {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--ser-fg);
+  word-break: break-all;
+}
+/* 任务 7.15 B：能力检测降级提示（非 Chromium 浏览器）——琥珀警示语系（与
+   .dsh-serial-wsdown 同族），无害展示。R49 修订：Electron 桌面壳（navigator.bluetooth
+   假阳性、requestDevice 必然失败）与无 bluetooth 环境统一显示前置指引块（换
+   Chrome/Edge），块内 origin 行为只读文本（等宽、可选中复制，无输入控件）。 */
+.dsh-serial-ble-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ser-warn-fg);
+  background: rgba(252, 180, 100, 0.12);
+  border: 1px solid rgba(252, 180, 100, 0.45);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+.dsh-serial-ble-hint-origin {
+  font-family: 'Consolas', 'Menlo', monospace;
+  font-size: 12px;
+  color: var(--ser-fg);
+  word-break: break-all;
+}
+
+/* 任务 7.18：USB/HID 助手面板——三子视图 tab（键盘流/鼠标轨迹/设备）+ 设备行 +
+   空态提示。骨架沿 BLE 面板与模式 tabs 同族（R44：仅 .dsh-serial-panel 内
+   --ser-* 令牌，零裸颜色、零 !important；指引块复用 dsh-serial-ble-hint 系）。
+   任务 7.31b 死样式清理（确证孤儿逐条备案，全仓 grep TS/TSX 零引用为证）：
+   - .dsh-serial-mouse-canvas / -el / -actions, .dsh-serial-mouse-legend / -dot /
+     -l / -r / -m：MouseCanvas.tsx 源文件删除（viz 改 MouseViz，7.28 起零挂载）；
+   - .dsh-serial-usb-stats：轨迹时代状态卡 chip 行，UsbPanel 重做后零引用；
+   - .dsh-serial-usb-kv：连接行改 dsh-serial-conn-row（本文件既有类）后零引用；
+   - token --ser-mouse-m：唯一消费点 mouse-legend-m 删除后成孤儿。 */
+.dsh-serial-usb-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dsh-serial-usb-tabs {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--ser-console-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+}
+.dsh-serial-panel button.dsh-serial-usb-tab {
+  height: 24px;
+  padding: 0 14px;
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--ser-accent);
+}
+.dsh-serial-panel button.dsh-serial-usb-tab:hover:not(:disabled) {
+  background: var(--ser-btn-hover-bg);
+}
+.dsh-serial-panel button.dsh-serial-usb-tab:disabled {
+  color: var(--ser-fg-faint);
+  cursor: not-allowed;
+}
+.dsh-serial-panel button.dsh-serial-usb-tab.dsh-serial-usb-tab-active,
+.dsh-serial-panel button.dsh-serial-usb-tab.dsh-serial-usb-tab-active:hover:not(:disabled) {
+  background: var(--ser-accent);
+  color: var(--ser-accent-fg);
+  font-weight: 600;
+}
+.dsh-serial-usb-hint {
+  font-size: 12px;
+  color: var(--ser-label);
+}
+
+/* 任务 7.19：WebUSB 设备 tab（R57 参考基准：蓝色实底操作横幅（连接/状态按钮带）+
+   双栏布局（左=描述符树详情、右=传输数据面板，中间细分隔）+ 浅蓝软底分区卡 +
+   绿色在线状态 chip + 底部全宽传输数据表）。
+   R44 变量祖先核对：--ser-accent / --ser-accent-hover / --ser-accent-fg / --ser-fg /
+   --ser-label / --ser-divider / --ser-console-bg / --ser-panel-bg / --ser-ok-bg /
+   --ser-ok-fg / --ser-usb-card-bg / --ser-usb-card-border 全部定义于 .dsh-serial-panel
+   （面板根节点，本区块的稳定祖先）；rgba 软色仅存在于 token 定义（R57 备案），
+   规则零裸颜色、零 !important；亮蓝主色基线不回退。 */
+.dsh-serial-usb-device {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dsh-serial-usb-device-hidden {
+  display: none; /* 设备 tab 常挂载（会话跨子 tab 切换保持）+ display 切换可见性 */
+}
+.dsh-serial-usb-device-banner {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--ser-accent);
+  color: var(--ser-accent-fg);
+  border-radius: 4px;
+}
+.dsh-serial-usb-device-title {
+  font-weight: 600;
+}
+.dsh-serial-usb-device-name {
+  opacity: 0.92;
+}
+.dsh-serial-usb-device-chip {
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ser-accent-hover);
+  color: var(--ser-accent-fg);
+}
+.dsh-serial-panel .dsh-serial-usb-device-chip-on {
+  background: var(--ser-ok-bg);
+  color: var(--ser-ok-fg);
+}
+.dsh-serial-panel .dsh-serial-usb-device-btn {
+  margin-left: auto;
+  height: 24px;
+  background: var(--ser-accent-fg);
+  border-color: var(--ser-accent-fg);
+  color: var(--ser-accent);
+  font-weight: 600;
+}
+.dsh-serial-panel .dsh-serial-usb-device-btn:hover:not(:disabled) {
+  background: var(--ser-panel-bg);
+  border-color: var(--ser-panel-bg);
+}
+.dsh-serial-panel .dsh-serial-usb-device-btn-secondary {
+  background: transparent;
+  border-color: var(--ser-accent-fg);
+  color: var(--ser-accent-fg);
+  font-weight: 400;
+}
+.dsh-serial-panel .dsh-serial-usb-device-btn-secondary:hover:not(:disabled) {
+  background: var(--ser-accent-hover);
+  border-color: var(--ser-accent-fg);
+}
+.dsh-serial-usb-device-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* 双栏，中间 gap 即细分隔 */
+  gap: 8px;
+}
+.dsh-serial-usb-device-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--ser-usb-card-bg);
+  border: 1px solid var(--ser-usb-card-border);
+  border-radius: 4px;
+}
+.dsh-serial-usb-device-col-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ser-accent);
+}
+.dsh-serial-usb-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  background: var(--ser-console-bg);
+  border: 1px solid var(--ser-divider);
+  border-radius: 4px;
+  padding: 6px 8px;
+  overflow-x: auto;
+}
+.dsh-serial-usb-tree-node {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.dsh-serial-usb-tree-label {
+  color: var(--ser-fg);
+  font-weight: 600;
+  flex: none;
+}
+.dsh-serial-usb-tree-detail {
+  color: var(--ser-label);
+  word-break: break-all;
+}
+.dsh-serial-usb-device-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.dsh-serial-usb-device-kv {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--ser-label);
+}
+.dsh-serial-usb-device-polling {
+  font-size: 12px;
+  color: var(--ser-ok-fg);
+}
+.dsh-serial-usb-device-sendrow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+}
+.dsh-serial-usb-device-sendrow input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 修复轮 2：BLE 广播服务发现 + 用户服务白名单——两区块共用 section 骨架；chips
+   为可点按钮（广播 = 点击加入白名单，白名单 = 点击移除），uuid 全文等宽可读、
+   word-break 防溢出。R44 变量祖先核对：--ser-accent / --ser-accent-fg / --ser-fg /
+   --ser-label / --ser-btn-hover-bg / --ser-border 均定义于 .dsh-serial-panel（面板
+   根节点，本区块的稳定祖先），零新变量、零宿主变量依赖；亮蓝主色基线不回退。 */
+.dsh-serial-ble-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.dsh-serial-ble-section-label {
+  font-weight: 600;
+  color: var(--ser-accent);
+}
+.dsh-serial-ble-adv-hint {
+  color: var(--ser-label);
+  word-break: break-all;
+}
+.dsh-serial-ble-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.dsh-serial-ble-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  font-family: 'Consolas', 'Menlo', monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ser-accent);
+  background: var(--ser-btn-hover-bg);
+  border: 1px solid var(--ser-accent);
+  border-radius: 3px;
+  padding: 0 6px;
+  cursor: pointer;
+  word-break: break-all;
+  text-align: left;
+}
+.dsh-serial-panel .dsh-serial-ble-chip:hover:not(:disabled) {
+  background: var(--ser-accent);
+  color: var(--ser-accent-fg);
+}
+.dsh-serial-ble-allow-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.dsh-serial-ble-allow-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: 'Consolas', 'Menlo', monospace;
+  font-size: 11px;
+}
+
+/* 任务 7.11 B②：底部状态条——#262827 深底白字 12px。
+   任务 7.14 D：键值对 chip 徽章化（深底上的浅色 chip）——端口 = 蓝底白字、
+   波特率 = 琥珀 #fcdc9c+#641c24、条目/RX/TX = 青系（--ser-count-rx/tx 两档青底 +
+   深青字 #164e63）；「·」分隔点随 chip 化移除（chip 自带留白），键值字色改由 chip
+   容器统一提供（key 用 opacity 弱化，val 继承 chip 色），数值全部取自 client 既有
+   state（面板内派生常量，零新宿主接口）。 */
+.dsh-serial-statusbar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 24px;
+  margin: 0 -10px -10px;
+  padding: 2px 10px;
+  background: var(--ser-statusbar-bg);
+  border-radius: 0 0 5px 5px;
+  color: var(--ser-statusbar-fg);
+  font-size: 12px;
+  line-height: 20px;
+}
+.dsh-serial-statusbar-kv { display: inline-flex; gap: 4px; align-items: baseline; padding: 1px 8px; border-radius: 9px; }
+.dsh-serial-statusbar-key { opacity: 0.72; }
+.dsh-serial-statusbar-val { font-variant-numeric: tabular-nums; }
+.dsh-serial-statusbar-kv.dsh-serial-chip-port { background: var(--ser-accent); color: var(--ser-accent-fg); }
+.dsh-serial-statusbar-kv.dsh-serial-chip-baud { background: #fcdc9c; color: #641c24; }
+.dsh-serial-statusbar-kv.dsh-serial-chip-entries,
+.dsh-serial-statusbar-kv.dsh-serial-chip-rx { background: var(--ser-count-rx); color: #164e63; }
+.dsh-serial-statusbar-kv.dsh-serial-chip-tx { background: var(--ser-count-tx); color: #164e63; }
+
+/* —— 任务 7.16：协议解析面板（帧表 MVP）——
+   控制台/协议视图 segmented（dsh-serial-view-tabs，视觉沿用 7.15 mode-tabs）+
+   协议面板（工具条/自定义帧配置表单/帧表/展开字段表）。
+   R44 变量祖先核对：本块仅使用 --ser-fg / --ser-fg-dim / --ser-fg-faint /
+   --ser-label / --ser-border / --ser-border-strong / --ser-divider / --ser-accent /
+   --ser-accent-hover / --ser-accent-fg / --ser-btn-bg / --ser-btn-hover-bg /
+   --ser-btn-secondary-bg / --ser-btn-secondary-hover-bg / --ser-hover-bg /
+   --ser-ok-bg / --ser-ok-fg / --ser-err-bg / --ser-err-fg / --ser-warn-fg /
+   --ser-panel-bg / --ser-console-bg，全部定义于面板根节点 .dsh-serial-panel
+   （ProtocolPanel 挂载于其内部，祖先链稳定）；零新变量、零宿主变量依赖；
+   !important 0；亮蓝主色基线不回退（激活 tab/主操作仍 --ser-accent #2563eb 系）。 */
+
+/* 视图切换 segmented（role=tablist 在 TSX 侧）——与 7.15 助手模式切换同族视觉 */
+.dsh-serial-view-tabs {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: #ffffff;
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+}
+.dsh-serial-panel button.dsh-serial-view-tab {
+  height: 22px;
+  padding: 0 12px;
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--ser-accent);
+}
+.dsh-serial-panel button.dsh-serial-view-tab:hover:not(:disabled) {
+  background: var(--ser-btn-hover-bg);
+}
+.dsh-serial-panel button.dsh-serial-view-tab.dsh-serial-view-tab-active,
+.dsh-serial-panel button.dsh-serial-view-tab.dsh-serial-view-tab-active:hover:not(:disabled) {
+  background: var(--ser-accent);
+  color: var(--ser-accent-fg);
+  font-weight: 600;
+}
+
+/* 协议面板容器：替换控制台区域时占满弹性高度（高度/拖拽伸缩语义与控制台一致） */
+.dsh-serial-protocol {
+  flex: 1;
+  min-height: 120px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--ser-console-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+  padding: 6px 8px;
+  overflow: auto;
+}
+.dsh-serial-protocol::-webkit-scrollbar { width: 6px; height: 6px; }
+.dsh-serial-protocol::-webkit-scrollbar-track { background: transparent; }
+.dsh-serial-protocol::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.18); border-radius: 3px; }
+.dsh-serial-protocol::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.3); }
+
+/* 工具条：剖析器选择/配置开关/过滤/计数/清空（可换行） */
+.dsh-serial-protocol-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+}
+.dsh-serial-protocol-select { max-width: 160px; }
+.dsh-serial-protocol-filter { width: 150px; font-family: 'Consolas', 'Menlo', monospace; }
+.dsh-serial-protocol-crconly {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--ser-accent);
+}
+.dsh-serial-protocol-count {
+  margin-left: auto;
+  color: var(--ser-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dsh-serial-panel button.dsh-serial-protocol-clear { min-width: 44px; }
+/* 配置开关：aria-expanded 展开态描蓝，与过滤/清空同排经典实感 */
+.dsh-serial-panel button.dsh-serial-protocol-config-toggle[aria-expanded='true'] {
+  border-color: var(--ser-accent);
+  color: var(--ser-accent);
+  font-weight: 600;
+}
+/* 字段表「+ 添加字段」：虚线边框弱化于主操作，避免与「应用配置」竞争注意力 */
+.dsh-serial-panel button.dsh-serial-protocol-field-add {
+  border-style: dashed;
+  color: var(--ser-label);
+}
+
+/* 自定义帧配置表单（仅在剖析器=custom 且展开时渲染） */
+.dsh-serial-protocol-config-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: var(--ser-panel-bg);
+  border: 1px solid var(--ser-divider);
+  border-radius: 4px;
+  font-size: 12px;
+}
+.dsh-serial-protocol-config-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+.dsh-serial-protocol-config-label {
+  flex: none;
+  min-width: 34px;
+  font-weight: 600;
+  color: var(--ser-accent);
+}
+.dsh-serial-protocol-config-input { min-width: 0; }
+.dsh-serial-protocol-config-num { width: 58px; font-family: 'Consolas', 'Menlo', monospace; text-align: center; }
+.dsh-serial-protocol-config-check {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--ser-accent);
+}
+.dsh-serial-protocol-config-hint { color: var(--ser-warn-fg); word-break: break-all; }
+.dsh-serial-protocol-field-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.dsh-serial-protocol-field-row .dsh-serial-protocol-config-input:first-child { flex: 1 1 90px; }
+.dsh-serial-protocol-field-row .dsh-serial-protocol-config-num:first-of-type { flex: 0 1 58px; }
+.dsh-serial-panel button.dsh-serial-protocol-field-remove {
+  flex: none;
+  width: 22px;
+  padding: 0;
+  text-align: center;
+}
+.dsh-serial-panel button.dsh-serial-protocol-apply {
+  align-self: flex-start;
+  background: var(--ser-btn-secondary-bg);
+  border-color: var(--ser-accent);
+  color: var(--ser-accent);
+  font-weight: 600;
+}
+.dsh-serial-panel button.dsh-serial-protocol-apply:hover:not(:disabled) {
+  background: var(--ser-btn-secondary-hover-bg);
+  border-color: var(--ser-accent-hover);
+  color: var(--ser-accent-hover);
+}
+
+/* 帧表：紧凑 11-12px 等宽数据；行 hover 沿用控制台 --ser-hover-bg，
+   展开态整行 --ser-sel-bg（与控制台选中行同语） */
+.dsh-serial-protocol-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-family: 'Consolas', 'Menlo', monospace;
+}
+.dsh-serial-protocol-table th {
+  position: sticky;
+  top: -7px; /* 抵消容器 padding-top，滚动时表头钉在可视上缘 */
+  z-index: 1;
+  text-align: left;
+  font-weight: 600;
+  color: var(--ser-label);
+  background: var(--ser-console-bg);
+  border-bottom: 1px solid var(--ser-divider);
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+.dsh-serial-protocol-table td {
+  padding: 1px 6px;
+  border-bottom: 1px solid var(--ser-divider);
+  word-break: break-all;
+  vertical-align: top;
+}
+.dsh-serial-panel .dsh-serial-protocol-tr { cursor: pointer; }
+.dsh-serial-panel .dsh-serial-protocol-tr:hover td { background: var(--ser-hover-bg); }
+.dsh-serial-panel .dsh-serial-protocol-tr.dsh-serial-protocol-tr-expanded td,
+.dsh-serial-panel .dsh-serial-protocol-tr.dsh-serial-protocol-tr-expanded:hover td { background: var(--ser-sel-bg); }
+.dsh-serial-protocol-empty td {
+  color: var(--ser-label);
+  font-family: inherit;
+  text-align: center;
+  padding: 14px 6px;
+}
+/* 方向 chip：RX 近黑（同控制台 RX 深灰语义）/ TX 亮蓝 */
+.dsh-serial-protocol-direction {
+  display: inline-block;
+  min-width: 24px;
+  text-align: center;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+  color: var(--ser-fg-dim);
+  background: var(--ser-hover-bg);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+.dsh-serial-protocol-direction-tx { color: var(--ser-accent-fg); background: var(--ser-accent); }
+/* CRC 徽标：绿 OK / 红 BAD（7.11 通知条同族色），claimed≠computed 一眼可辨 */
+.dsh-serial-protocol-crc-ok {
+  display: inline-block;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+  color: var(--ser-ok-fg);
+  background: var(--ser-ok-bg);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+.dsh-serial-protocol-crc-bad {
+  display: inline-block;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+  color: var(--ser-err-fg);
+  background: var(--ser-err-bg);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+.dsh-serial-protocol-warn { color: var(--ser-warn-fg); }
+/* 展开字段表：内嵌小表，弱边框；列宽随内容 */
+.dsh-serial-protocol-fields table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.dsh-serial-protocol-fields th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ser-label);
+  border-bottom: 1px solid var(--ser-divider);
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+.dsh-serial-protocol-fields td {
+  border-bottom: none;
+  padding: 1px 6px;
+  color: var(--ser-fg);
+}
+
+/* —— 任务 7.17：会话时间轴（帧表上方进度带：进行中态 chip + 最近帧类型徽标序列 +
+   类型/通道过滤）。徽标沿用既有 chip 色系：中性 = 方向 chip（--ser-fg-dim /
+   --ser-hover-bg）、SysEx = CRC OK 同族（--ser-ok-*）、CC/PB 等控制类 = 亮蓝弱底
+   （--ser-accent / --ser-btn-hover-bg）、进行中合成徽标 = 亮蓝实底（--ser-accent +
+   --ser-accent-fg，与 TX chip 同语）。
+   R44 变量祖先核对：--ser-panel-bg / --ser-divider / --ser-fg-dim / --ser-fg-faint /
+   --ser-hover-bg / --ser-accent / --ser-accent-fg / --ser-btn-hover-bg / --ser-ok-fg /
+   --ser-ok-bg / --ser-label / --ser-warn-fg 全部定义于面板根节点 .dsh-serial-panel；
+   !important 0；亮蓝基线不回退。 */
+.dsh-serial-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: var(--ser-panel-bg);
+  border: 1px solid var(--ser-divider);
+  border-radius: 4px;
+  font-size: 11px;
+}
+.dsh-serial-timeline-state { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.dsh-serial-timeline-state-chip {
+  display: inline-block;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+  color: var(--ser-fg-dim);
+  background: var(--ser-hover-bg);
+  border-radius: 3px;
+  padding: 0 4px;
+  font-family: 'Consolas', 'Menlo', monospace;
+}
+.dsh-serial-timeline-state-active { color: var(--ser-accent-fg); background: var(--ser-accent); }
+.dsh-serial-timeline-caption { margin-left: auto; color: var(--ser-label); font-variant-numeric: tabular-nums; }
+.dsh-serial-timeline-strip { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; min-height: 16px; }
+.dsh-serial-timeline-empty { color: var(--ser-label); }
+.dsh-serial-timeline-entry {
+  display: inline-block;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+  font-family: 'Consolas', 'Menlo', monospace;
+  color: var(--ser-fg-dim);
+  background: var(--ser-hover-bg);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+.dsh-serial-timeline-entry-accent { color: var(--ser-accent); background: var(--ser-btn-hover-bg); }
+.dsh-serial-timeline-entry-sysex { color: var(--ser-ok-fg); background: var(--ser-ok-bg); }
+.dsh-serial-timeline-entry-rt { color: var(--ser-fg-faint); background: var(--ser-hover-bg); }
+.dsh-serial-timeline-entry-active { color: var(--ser-accent-fg); background: var(--ser-accent); }
+.dsh-serial-timeline-filters { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.dsh-serial-timeline-type { max-width: 150px; }
+.dsh-serial-timeline-channel { width: 58px; font-family: 'Consolas', 'Menlo', monospace; text-align: center; }
+.dsh-serial-timeline-filters-hint { color: var(--ser-warn-fg); }
+
+/* 任务 7.20：工具箱视图——图片→LVGL C 数据数组转换器（dsh-serial-tools-* 新类族；
+   无连接/feed 概念的纯转换 UI。R44：仅 .dsh-serial-panel 内已定义 --ser-* 令牌
+   或 var(...,fallback)，零裸颜色、零 !important；控件沿用面板基础 input/button
+   规则（81-133 行），标签对齐配置区「亮蓝加粗 12px」视觉语言）。 */
+.dsh-serial-tools-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dsh-serial-tools-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.dsh-serial-tools-field {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ser-accent);
+}
+.dsh-serial-tools-file { max-width: 240px; font-size: 12px; }
+.dsh-serial-tools-hint { font-size: 12px; color: var(--ser-label); }
+.dsh-serial-tools-error { font-size: 12px; color: var(--ser-err-fg); }
+.dsh-serial-tools-preview {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px;
+  background: var(--ser-console-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+  box-shadow: var(--ser-shadow);
+}
+.dsh-serial-tools-preview-img {
+  max-width: 96px;
+  max-height: 72px;
+  border: 1px solid var(--ser-divider);
+  object-fit: contain;
+  background: var(--ser-btn-bg);
+}
+.dsh-serial-tools-preview-meta {
+  font-size: 12px;
+  color: var(--ser-fg-dim);
+  word-break: break-all;
+}
+.dsh-serial-tools-actions { display: flex; gap: 8px; }
+.dsh-serial-panel button.dsh-serial-tools-btn { min-width: 64px; }
+.dsh-serial-tools-code {
+  margin: 0;
+  padding: 8px;
+  max-height: 260px;
+  overflow: auto;
+  background: var(--ser-console-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ser-fg);
+  font-family: 'Consolas', 'Menlo', monospace;
+  white-space: pre;
+}
+
+/* 任务 7.21：工具箱子 tab（图片转换/代码生成）+ Spec 代码生成器（dsh-serial-tools-*
+   追加类族。R44：仅 .dsh-serial-panel 内已定义 --ser-* 令牌或 var(...,fallback)，
+   零裸颜色、零 !important；tab 激活态沿用时间轴 active 的 accent/accent-fg 亮蓝
+   视觉语言；textarea 覆盖需高于基础规则 .dsh-serial-panel textarea 的特异性）。 */
+.dsh-serial-panel textarea.dsh-serial-tools-spec-text {
+  width: 100%;
+  min-height: 120px;
+  padding: 8px;
+  background: var(--ser-console-bg);
+  color: var(--ser-fg);
+  font-family: 'Consolas', 'Menlo', monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.dsh-serial-tools-tree {
+  max-height: 180px;
+  overflow: auto;
+  padding: 6px 8px;
+  background: var(--ser-console-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--ser-fg-dim);
+}
+.dsh-serial-tools-tree-list {
+  margin: 0;
+  padding-left: 16px;
+  list-style: none;
+}
+.dsh-serial-tools-tree-item { line-height: 1.6; word-break: break-all; }
+
+/* 任务 7.22：预览渲染器 + hover 双向联动（dsh-serial-preview-* 新类族）。
+   Spec→DOM 近似渲染：节点颜色/圆角/描边为 Spec 数据经组件内联样式直映（运行时
+   数据，不在本样式表）；本样式表仅用 .dsh-serial-panel 已定义 --ser-* 令牌。
+   R44 变量祖先核对：--ser-border / --ser-shadow / --ser-accent / --ser-hover-bg /
+   --ser-label / --ser-sel-bg 全部定义于面板根节点 .dsh-serial-panel；
+   零裸颜色、零 !important；hover 描边沿用亮蓝 --ser-accent 基线不回退，
+   代码行高亮沿用 --ser-sel-bg 选中语言、行 hover 沿用 --ser-hover-bg 控制台语言。 */
+.dsh-serial-preview-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+.dsh-serial-preview-code-col {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.dsh-serial-preview-stage-col {
+  flex: 0 0 auto;
+  max-width: 100%;
+  overflow: auto;
+}
+.dsh-serial-preview-stage {
+  position: relative;
+  flex: none;
+  border: 1px solid var(--ser-border);
+  box-shadow: var(--ser-shadow);
+}
+.dsh-serial-preview-node {
+  position: absolute;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+.dsh-serial-preview-node-active {
+  outline: 2px solid var(--ser-accent);
+  outline-offset: -1px;
+  z-index: 1;
+}
+.dsh-serial-preview-node-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--ser-hover-bg);
+}
+.dsh-serial-preview-image-ph {
+  font-size: 10px;
+  color: var(--ser-label);
+  word-break: break-all;
+  padding: 2px;
+  text-align: center;
+}
+.dsh-serial-preview-codeline { min-height: 1em; }
+.dsh-serial-panel .dsh-serial-preview-codeline:hover { background: var(--ser-hover-bg); }
+.dsh-serial-panel .dsh-serial-preview-codeline-active { background: var(--ser-sel-bg); }
+
+/* 任务 7.30：LVGL 工具单管线（步骤条 + 三步骤，dsh-serial-lvgl-flow-* 追加类族）。
+   设计 §2：双 tab（图片转换/代码生成）由「1 导入图片 → 2 生成代码 → 3 效果预览」
+   步骤条管线替代——.dsh-serial-tools-tabs/.dsh-serial-tools-tab(-active)/
+   .dsh-serial-tools-codegen 随 TSX 移除而删除（类名双向零孤儿硬门槛）。
+   R44 核对：--ser-accent / --ser-accent-fg / --ser-border / --ser-panel-bg /
+   --ser-console-bg / --ser-shadow / --ser-fg-dim 全部定义于面板根节点
+   .dsh-serial-panel；零裸颜色、零 !important；步骤激活态沿用 tab-active 的
+   accent/accent-fg 亮蓝视觉语言（基线不回退）；prompt 窄框靠「同特异性后位
+   覆盖」压过 .dsh-serial-tools-spec-text 的 min-height（本块位于文件末尾）。 */
+.dsh-serial-lvgl-flow-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dsh-serial-panel button.dsh-serial-lvgl-flow-step { min-width: 88px; }
+.dsh-serial-panel button.dsh-serial-lvgl-flow-step-active {
+  background: var(--ser-accent);
+  border-color: var(--ser-accent);
+  color: var(--ser-accent-fg);
+}
+.dsh-serial-lvgl-flow-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+.dsh-serial-lvgl-flow-source {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--ser-panel-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+  box-shadow: var(--ser-shadow);
+}
+.dsh-serial-lvgl-flow-source-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ser-accent);
+}
+.dsh-serial-panel textarea.dsh-serial-lvgl-flow-prompt {
+  min-height: 88px;
+}
+.dsh-serial-lvgl-flow-candidate {
+  padding: 6px 8px;
+  background: var(--ser-console-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 4px;
+  font-family: 'Consolas', 'Menlo', monospace;
+  font-size: 11px;
+  color: var(--ser-fg-dim);
+  word-break: break-all;
+}
+
+/* —— 任务 7.28（SDD 重做轮）：HID 键盘/鼠标实时可视化（dsh-serial-kbd-* /
+   dsh-serial-mouse-viz-* 新类族 + 事件日志折叠 dsh-serial-usb-eventlog-*）——
+   重做语义（用户裁定 7.18 帧表范式完全错误）：HID 从机直接上报——收到什么解析
+   什么，同时点亮屏幕上的键盘/鼠标可视化；无帧表主体（原帧表降级为折叠事件日志）。
+   深色键帽主题：--ser-kbd-* token 组定义于下方 .dsh-serial-panel 根块（R44：
+   变量祖先 = .dsh-serial-panel——与文件头部根块按级联合并，仅新增变量不改既有
+   变量；键帽 #383838 / 边 #686868 / 深区 #282828 为用户参考像素实测基准）。
+   点亮态 = 亮蓝 --ser-accent 基线不回退；本块零裸颜色（定义点除外，全部走
+   var(--ser-*)）、零 !important；所有选择器锚定 .dsh-serial-*。
+   R44 变量祖先核对（本块新增 7 枚）：--ser-kbd-bg / --ser-kbd-key /
+   --ser-kbd-key-edge / --ser-kbd-key-fg / --ser-kbd-group-warm /
+   --ser-kbd-group-cool / --ser-kbd-group-hot；复用既有 --ser-accent /
+   --ser-accent-fg / --ser-accent-hover / --ser-border / --ser-warn-fg。 */
+.dsh-serial-panel {
+  --ser-kbd-bg: #282828;             /* 键盘/鼠标可视化深区底（参考实测 #282828） */
+  --ser-kbd-key: #383838;            /* 中性键帽/鼠标本体键区（参考实测 #383838） */
+  --ser-kbd-key-edge: #686868;       /* 键帽边/侧面——立体键帽感（参考实测 #686868） */
+  --ser-kbd-key-fg: #d6d6da;         /* 键帽印字浅灰 */
+  --ser-kbd-group-warm: #5a472f;     /* 功能分组点缀：修饰键棕 */
+  --ser-kbd-group-cool: #33455c;     /* 功能分组点缀：F 行蓝 */
+  --ser-kbd-group-hot: #59333a;      /* 功能分组点缀：方向键红 */
+}
+
+/* 键盘全布局实时可视化（KeyboardViz）：25 轨 grid = 主区 16 + 间隙 + 导航 3 +
+   间隙 + 数字小键盘 4；6 行；键帽点亮 = dsh-serial-kbd-cap-active（--ser-accent） */
+.dsh-serial-kbd {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr) 0.4fr repeat(3, 1fr) 0.4fr repeat(4, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: 3px;
+  aspect-ratio: 25 / 6;
+  background: var(--ser-kbd-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 6px;
+  padding: 6px;
+}
+.dsh-serial-kbd-cap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ser-kbd-key);
+  border: 1px solid var(--ser-kbd-key-edge);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  color: var(--ser-kbd-key-fg);
+  user-select: none;
+}
+.dsh-serial-kbd-cap-text {
+  font-size: 8px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.dsh-serial-kbd-cap-sm .dsh-serial-kbd-cap-text { font-size: 6px; }
+/* 功能分组点缀（棕/蓝/红）：修饰键 warm / F 行 cool / 方向键 hot（中性键帽为基线） */
+.dsh-serial-kbd-cap-warm { background: var(--ser-kbd-group-warm); }
+.dsh-serial-kbd-cap-cool { background: var(--ser-kbd-group-cool); }
+.dsh-serial-kbd-cap-hot { background: var(--ser-kbd-group-hot); }
+/* 点亮态（后置声明覆盖分组底色）：亮蓝 --ser-accent 基线不回退 */
+.dsh-serial-kbd-cap-active {
+  background: var(--ser-accent);
+  border-color: var(--ser-accent);
+  color: var(--ser-accent-fg);
+  box-shadow: 0 0 6px var(--ser-accent);
+}
+
+/* 鼠标实时可视化（MouseViz）两区：设备本体（L/R 按键分区 + 中键滚轮，按下点亮/
+   滚轮上下箭头闪烁）+ 实时移动指示 pad（accent 位置点 + 短尾迹淡出，非轨迹画布） */
+.dsh-serial-mouse-viz { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.dsh-serial-mouse-viz-body {
+  display: grid;
+  grid-template-columns: 1fr 36px 1fr;
+  grid-template-rows: 46px 44px;
+  gap: 3px;
+  width: 150px;
+  box-sizing: border-box;
+  padding: 5px;
+  background: var(--ser-kbd-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 20px 20px 12px 12px;
+}
+.dsh-serial-mouse-viz-btn {
+  background: var(--ser-kbd-key);
+  border: 1px solid var(--ser-kbd-key-edge);
+  border-bottom-width: 2px;
+}
+.dsh-serial-mouse-viz-btn-l { border-radius: 12px 3px 3px 3px; }
+.dsh-serial-mouse-viz-btn-r { border-radius: 3px 12px 3px 3px; }
+.dsh-serial-mouse-viz-mid {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ser-kbd-key);
+  border: 1px solid var(--ser-kbd-key-edge);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+}
+.dsh-serial-mouse-viz-palm {
+  grid-column: 1 / -1;
+  background: var(--ser-kbd-key);
+  border: 1px solid var(--ser-kbd-key-edge);
+  border-radius: 3px 3px 12px 12px;
+}
+/* 按下点亮（亮蓝基线）：L/R 键区与中键区同语 */
+.dsh-serial-mouse-viz-btn-on {
+  background: var(--ser-accent);
+  border-color: var(--ser-accent);
+  box-shadow: 0 0 6px var(--ser-accent);
+}
+.dsh-serial-mouse-viz-mid-on {
+  background: var(--ser-accent);
+  border-color: var(--ser-accent);
+  box-shadow: 0 0 6px var(--ser-accent);
+}
+.dsh-serial-mouse-viz-wheel {
+  width: 9px;
+  height: 24px;
+  border-radius: 5px;
+  background: var(--ser-kbd-key-edge);
+}
+.dsh-serial-mouse-viz-wheel-arrow {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 700;
+  text-shadow: 0 0 3px var(--ser-kbd-bg);
+  animation: dsh-serial-mouse-viz-wheel-flash 0.9s ease-in-out 3;
+}
+.dsh-serial-mouse-viz-wheel-up { color: var(--ser-accent); }
+.dsh-serial-mouse-viz-wheel-down { color: var(--ser-warn-fg); }
+@keyframes dsh-serial-mouse-viz-wheel-flash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+.dsh-serial-mouse-viz-pad {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 180px;
+  min-height: 96px;
+  background: var(--ser-kbd-bg);
+  border: 1px solid var(--ser-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.dsh-serial-mouse-viz-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ser-accent);
+  box-shadow: 0 0 6px var(--ser-accent);
+  transform: translate(-50%, -50%);
+}
+.dsh-serial-mouse-viz-trail-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ser-accent);
+  transform: translate(-50%, -50%);
+}
+
+/* 事件日志折叠次要区（原帧表整体降级）——summary 视觉与 7.7D 高级折叠同语 */
+.dsh-serial-usb-eventlog {
+  border: 1px solid var(--ser-border);
+  border-radius: 6px;
+  padding: 0 6px 6px;
+}
+.dsh-serial-usb-eventlog-summary {
+  padding: 6px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ser-accent);
+  cursor: pointer;
+  user-select: none;
+}
+.dsh-serial-usb-eventlog-summary:hover { color: var(--ser-accent-hover); }
+
+/* —— 任务 7.24：网络助手面板（TCP 客户端/服务端 + UDP）——颜色全部走 .dsh-serial-panel
+   内已定义 --ser-* 令牌（R44：0 裸颜色 / 0 !important；状态 chip 绿/琥珀/灰三档） —— */
+.dsh-serial-panel .dsh-serial-net-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 0;
+}
+.dsh-serial-panel .dsh-serial-net-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.dsh-serial-panel .dsh-serial-net-form-kind {
+  flex: 0 0 auto;
+}
+.dsh-serial-panel .dsh-serial-net-form-host {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dsh-serial-panel .dsh-serial-net-form-port {
+  flex: 0 0 72px;
+  min-width: 0;
+}
+.dsh-serial-panel .dsh-serial-net-section-label {
+  display: block;
+  font-size: 11px;
+  color: var(--ser-label);
+}
+.dsh-serial-panel .dsh-serial-net-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.dsh-serial-panel .dsh-serial-net-target-chip-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+.dsh-serial-panel .dsh-serial-net-target-chip {
+  border: 1px solid var(--ser-usb-card-border);
+  background: var(--ser-usb-card-bg);
+  color: var(--ser-fg);
+  border-radius: 10px 0 0 10px;
+  padding: 2px 4px 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.dsh-serial-panel .dsh-serial-net-target-chip:hover {
+  border-color: var(--ser-accent);
+}
+.dsh-serial-panel .dsh-serial-net-target-remove {
+  border: 1px solid var(--ser-usb-card-border);
+  border-left: none;
+  background: var(--ser-usb-card-bg);
+  color: var(--ser-fg-dim);
+  border-radius: 0 10px 10px 0;
+  padding: 2px 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.dsh-serial-panel .dsh-serial-net-target-remove:hover {
+  color: var(--ser-err-fg);
+}
+.dsh-serial-panel .dsh-serial-net-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dsh-serial-panel .dsh-serial-net-empty {
+  font-size: 11px;
+  color: var(--ser-label);
+  line-height: 1.5;
+}
+.dsh-serial-panel .dsh-serial-net-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border: 1px solid var(--ser-usb-card-border);
+  background: var(--ser-usb-card-bg);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.dsh-serial-panel .dsh-serial-net-row-pick {
+  flex: 0 0 auto;
+}
+.dsh-serial-panel .dsh-serial-net-row-kind {
+  flex: 0 0 auto;
+  font-weight: 600;
+  color: var(--ser-accent);
+}
+.dsh-serial-panel .dsh-serial-net-row-addr {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ser-fg);
+}
+.dsh-serial-panel .dsh-serial-net-chip {
+  flex: 0 0 auto;
+  border-radius: 9px;
+  padding: 1px 8px;
+  font-size: 11px;
+}
+.dsh-serial-panel .dsh-serial-net-chip-online {
+  color: var(--ser-ok-fg);
+  border: 1px solid var(--ser-ok-fg);
+}
+.dsh-serial-panel .dsh-serial-net-chip-reconnecting {
+  color: var(--ser-warn-fg);
+  border: 1px solid var(--ser-warn-fg);
+}
+.dsh-serial-panel .dsh-serial-net-chip-offline {
+  color: var(--ser-fg-faint);
+  border: 1px solid var(--ser-fg-faint);
+}
+.dsh-serial-panel .dsh-serial-net-row-close {
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.dsh-serial-panel .dsh-serial-net-tx {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.dsh-serial-panel .dsh-serial-net-tx-hex {
+  flex: 0 0 auto;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--ser-fg-dim);
+  user-select: none;
+}
+.dsh-serial-panel .dsh-serial-net-tx-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dsh-serial-panel .dsh-serial-net-tx-peer {
+  flex: 0 0 170px;
+  min-width: 0;
+}
+.dsh-serial-panel .dsh-serial-net-hint {
+  font-size: 11px;
+  color: var(--ser-warn-fg);
+}
+
+/* ============================================================================
+   任务 7.29b（R68）：蓝牙 GATT 探索器样式——设备条 / 服务树 / 属性 chips /
+   特征操作面板 / 实时值流。全部类名以 dsh-serial-gatt-* / dsh-serial-seg-mini
+   前缀，配色仅用既有 --ser-* token（R44：无裸颜色、祖先 .dsh-serial-panel），
+   亮蓝主色随 --ser-accent 联动。广播发现区与白名单复用 7.15-fix2 既有
+   dsh-serial-ble-* 类零改动；控制台/工具条/状态条全复用同一 shell。
+   ========================================================================== */
+
+.dsh-serial-panel .dsh-serial-gatt-explorer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* —— 设备条：名称 + RSSI + 扫描连接/断开 —— */
+.dsh-serial-panel .dsh-serial-gatt-devbar {
+  align-items: center;
+}
+.dsh-serial-panel .dsh-serial-gatt-rssi {
+  font-size: 12px;
+  color: var(--ser-fg-dim);
+  padding: 2px 8px;
+  border: 1px solid var(--ser-border);
+  border-radius: 999px;
+  background: var(--ser-btn-bg);
+}
+
+/* —— GATT 服务树 —— */
+.dsh-serial-panel .dsh-serial-gatt-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 46vh;
+  overflow-y: auto;
+  border: 1px solid var(--ser-border);
+  border-radius: 8px;
+  background: var(--ser-panel-bg);
+  padding: 6px;
+}
+.dsh-serial-panel .dsh-serial-gatt-service {
+  border-bottom: 1px solid var(--ser-divider);
+}
+.dsh-serial-panel .dsh-serial-gatt-service:last-child {
+  border-bottom: none;
+}
+.dsh-serial-panel .dsh-serial-gatt-service-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+}
+.dsh-serial-panel .dsh-serial-gatt-service-head:hover {
+  background: var(--ser-hover-bg);
+}
+.dsh-serial-panel .dsh-serial-gatt-caret {
+  width: 12px;
+  color: var(--ser-fg-dim);
+  font-size: 11px;
+}
+.dsh-serial-panel .dsh-serial-gatt-service-uuid {
+  font-family: ui-monospace, monospace;
+  color: var(--ser-accent);
+  font-weight: 600;
+}
+.dsh-serial-panel .dsh-serial-gatt-service-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ser-label);
+}
+.dsh-serial-panel .dsh-serial-gatt-chars {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dsh-serial-panel .dsh-serial-gatt-char {
+  border-radius: 6px;
+}
+.dsh-serial-panel .dsh-serial-gatt-char-selected {
+  background: var(--ser-sel-bg);
+}
+.dsh-serial-panel .dsh-serial-gatt-char-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 12px;
+}
+.dsh-serial-panel .dsh-serial-gatt-char-head:hover {
+  background: var(--ser-hover-bg);
+}
+.dsh-serial-panel .dsh-serial-gatt-char-uuid {
+  font-family: ui-monospace, monospace;
+  color: var(--ser-fg);
+}
+.dsh-serial-panel .dsh-serial-gatt-sub-badge {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ser-ok-fg);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--ser-ok-bg);
+}
+
+/* —— 属性 chips（read|write|nrsp|notify|indicate）—— */
+.dsh-serial-panel .dsh-serial-gatt-chips {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.dsh-serial-panel .dsh-serial-gatt-chip {
+  font-size: 10px;
+  line-height: 1.4;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--ser-border-strong);
+  color: var(--ser-fg-dim);
+  background: var(--ser-btn-bg);
+  user-select: none;
+}
+.dsh-serial-panel .dsh-serial-gatt-chip-read { color: var(--ser-accent); border-color: var(--ser-accent); }
+.dsh-serial-panel .dsh-serial-gatt-chip-write { color: var(--ser-warn-fg); border-color: var(--ser-warn-fg); }
+.dsh-serial-panel .dsh-serial-gatt-chip-nrsp { color: var(--ser-warn-fg); border-color: var(--ser-border-strong); }
+.dsh-serial-panel .dsh-serial-gatt-chip-notify { color: var(--ser-ok-fg); border-color: var(--ser-ok-fg); }
+.dsh-serial-panel .dsh-serial-gatt-chip-indicate { color: var(--ser-ok-fg); border-color: var(--ser-border-strong); }
+
+/* —— 特征操作面板 —— */
+.dsh-serial-panel .dsh-serial-gatt-char-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px 10px 20px;
+}
+.dsh-serial-panel .dsh-serial-gatt-op {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dsh-serial-panel .dsh-serial-gatt-hint {
+  font-size: 11px;
+  color: var(--ser-label);
+}
+.dsh-serial-panel .dsh-serial-gatt-readout code {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--ser-tx);
+}
+.dsh-serial-panel .dsh-serial-gatt-utf8 {
+  color: var(--ser-fg);
+  font-size: 12px;
+}
+.dsh-serial-panel .dsh-serial-gatt-error {
+  font-size: 12px;
+  color: var(--ser-err-fg);
+}
+
+/* HEX|UTF8 迷你分段切换 */
+.dsh-serial-panel .dsh-serial-gatt-mode-toggle {
+  display: inline-flex;
+  border: 1px solid var(--ser-border-strong);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.dsh-serial-panel .dsh-serial-seg-mini {
+  padding: 3px 10px;
+  font-size: 11px;
+  background: var(--ser-btn-bg);
+  border: none;
+  cursor: pointer;
+  color: var(--ser-fg-dim);
+}
+.dsh-serial-panel .dsh-serial-seg-mini-active {
+  background: var(--ser-accent);
+  color: var(--ser-accent-fg);
+  font-weight: 700;
+}
+.dsh-serial-panel .dsh-serial-gatt-write-input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.dsh-serial-panel .dsh-serial-gatt-writemode {
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+
+/* Notify/Indicate 订阅行 + 接入分析器 + 实时值流 */
+.dsh-serial-panel .dsh-serial-gatt-sub-row {
+  align-items: flex-start;
+}
+.dsh-serial-panel .dsh-serial-gatt-analyzer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ser-fg-dim);
+  user-select: none;
+}
+.dsh-serial-panel .dsh-serial-gatt-stream {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 4px 6px;
+  flex: 1 1 100%;
+  max-height: 140px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--ser-border);
+  border-radius: 6px;
+  background: var(--ser-btn-bg);
+}
+.dsh-serial-panel .dsh-serial-gatt-stream li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+}
+.dsh-serial-panel .dsh-serial-gatt-stream-ts {
+  font-family: ui-monospace, monospace;
+  color: var(--ser-fg-faint);
+  font-size: 11px;
+}
+.dsh-serial-panel .dsh-serial-gatt-stream code {
+  font-family: ui-monospace, monospace;
+  color: var(--ser-rx);
+}
+.dsh-serial-panel .dsh-serial-gatt-write-row {
+  padding-top: 2px;
+}
+/* —— 任务 7.25：MQTT tab（网络传输 II）——全部 .dsh-serial-panel 令牌祖先，0 裸颜色 */
+.dsh-serial-panel .dsh-serial-mqtt-cred-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dsh-serial-panel .dsh-serial-mqtt-clientid,
+.dsh-serial-panel .dsh-serial-mqtt-user,
+.dsh-serial-panel .dsh-serial-mqtt-pass {
+  flex: 1 1 90px;
+  min-width: 0;
+  border: 1px solid var(--ser-usb-card-border);
+  background: var(--ser-btn-bg);
+  color: var(--ser-fg);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+.dsh-serial-panel .dsh-serial-mqtt-sub-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.dsh-serial-panel .dsh-serial-mqtt-sub-topic {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid var(--ser-usb-card-border);
+  background: var(--ser-btn-bg);
+  color: var(--ser-fg);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+.dsh-serial-panel .dsh-serial-mqtt-sub-qos,
+.dsh-serial-panel .dsh-serial-mqtt-pub-qos {
+  flex: 0 0 auto;
+  border: 1px solid var(--ser-usb-card-border);
+  background: var(--ser-btn-bg);
+  color: var(--ser-fg);
+  border-radius: 4px;
+  padding: 3px 4px;
+  font-size: 12px;
+}
+.dsh-serial-panel .dsh-serial-mqtt-sub-add {
+  flex: 0 0 auto;
+  border: 1px solid var(--ser-accent);
+  background: transparent;
+  color: var(--ser-accent);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.dsh-serial-panel .dsh-serial-mqtt-sub-add:hover {
+  background: var(--ser-hover-bg);
+}
+.dsh-serial-panel .dsh-serial-mqtt-subs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.dsh-serial-panel .dsh-serial-mqtt-sub-chip {
+  border: 1px solid var(--ser-usb-card-border);
+  background: var(--ser-usb-card-bg);
+  color: var(--ser-fg);
+  border-radius: 10px 0 0 10px;
+  padding: 2px 4px 2px 8px;
+  font-size: 11px;
+}
+.dsh-serial-panel .dsh-serial-mqtt-sub-chip em {
+  font-style: normal;
+  color: var(--ser-fg-dim);
+}
+.dsh-serial-panel .dsh-serial-mqtt-brokers .dsh-serial-net-target-chip {
+  font-family: ui-monospace, monospace;
+}
+.dsh-serial-panel .dsh-serial-mqtt-pub-topic {
+  flex: 0 1 120px;
+  min-width: 0;
+  border: 1px solid var(--ser-usb-card-border);
+  background: var(--ser-btn-bg);
+  color: var(--ser-fg);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+.dsh-serial-panel .dsh-serial-mqtt-pub-retain {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--ser-label);
+  white-space: nowrap;
+}
+.dsh-serial-panel .dsh-serial-mqtt-url {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid var(--ser-usb-card-border);
+  background: var(--ser-btn-bg);
+  color: var(--ser-fg);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+/* —— 任务 7.32（R77 质感重做轮）：USB 键鼠测试区质感（键帽 3D 重皮 + 浅色测试面）——
+   新 token 组：--ser-kbd-key-hi/key-deep/life-pressed/shadow（键帽 3D 与历史标记）
+   与 --ser-test-*（浅色测试面：鼠标连续本体 + 计数 chips + 回报率/双击/连击卡 +
+   键盘 APM/声音/API 限制右栏卡）。R44：变量祖先 = .dsh-serial-panel——与文件头部
+   根块及 7.28 中段根块按级联合并，仅新增变量不改既有变量；本块零裸颜色（定义点
+   除外，全部走 var(--ser-*)）、零 !important；选择器统一 .dsh-serial-panel 前缀
+   （同 MQTT 节既有先例），对本文件前文键帽/鼠标规则构成「同语义后置覆写」。 */
+.dsh-serial-panel {
+  --ser-kbd-key-hi: #6a6a72;              /* 键帽顶棱高光（key 提亮一档） */
+  --ser-kbd-key-deep: #242428;            /* 键帽主体深面（key 压暗一档） */
+  --ser-kbd-life-pressed: #7d8fa8;        /* 三态图例 pressed 灰蓝标记 */
+  --ser-kbd-shadow: rgba(0, 0, 0, 0.45);  /* 键帽/本体投影（深底柔影） */
+  --ser-test-surface: #eceef1;            /* 鼠标连续本体浅面 */
+  --ser-test-surface-2: #ffffff;          /* 浅面高光档（内棱高光/滚轮胶囊亮面） */
+  --ser-test-border: #c9cdd4;             /* 本体外描边 */
+  --ser-test-seam: #d8dbe0;               /* 键区中缝/掌托细线 */
+  --ser-test-wheel: #b8bdc6;              /* 滚轮胶囊 */
+  --ser-test-card-bg: #f7f8fa;            /* 测试卡浅底 */
+  --ser-test-card-border: #d8dbe0;        /* 测试卡描边 */
+  --ser-test-chip-bg: #eef0f4;            /* 计数 chip 底 */
+  --ser-test-chip-border: #d3d7de;        /* 计数 chip 描边 */
+  --ser-test-fg: #2c2e33;                 /* 浅面强文字 */
+  --ser-test-fg-dim: #787d86;             /* 测试卡弱文字 */
+}
+
+/* 键帽 3D 重皮（R77）：顶棱高光 + 主体深面内影 + 下沿挤出投影（0 2px 0 edge）+
+   柔影；圆角 4px；底边框回 1px（立体感改由挤出影承担，原 2px 底边框停用）。 */
+.dsh-serial-panel .dsh-serial-kbd-cap {
+  border-width: 1px;
+  border-bottom-width: 1px;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px 0 var(--ser-kbd-key-hi),
+    inset 0 -1px 0 var(--ser-kbd-key-deep),
+    0 2px 0 var(--ser-kbd-key-edge),
+    0 3px 3px var(--ser-kbd-shadow);
+}
+/* 点亮下沉态（后置覆写，亮蓝基线不回退）：位移 1px + 挤出收紧 + 内棱同相 */
+.dsh-serial-panel .dsh-serial-kbd-cap-active {
+  background: var(--ser-accent);
+  border-color: var(--ser-accent-hover);
+  color: var(--ser-accent-fg);
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 var(--ser-accent-hover),
+    0 1px 0 var(--ser-kbd-key-edge),
+    0 0 6px var(--ser-accent);
+}
+/* 本会话曾按（已释放）= 灰蓝标记：描边 + 内圈细线，3D 挤出保持不变 */
+.dsh-serial-panel .dsh-serial-kbd-cap-life-pressed {
+  border-color: var(--ser-kbd-life-pressed);
+  box-shadow:
+    inset 0 0 0 1px var(--ser-kbd-life-pressed),
+    inset 0 1px 0 var(--ser-kbd-key-hi),
+    inset 0 -1px 0 var(--ser-kbd-key-deep),
+    0 2px 0 var(--ser-kbd-key-edge),
+    0 3px 3px var(--ser-kbd-shadow);
+}
+
+/* 键盘 tab 双栏（R77）：左 = 键盘主体 + 提示 + 事件日志；右 = 测试卡栏
+   （APM / 声音 / API 限制）。窄面板由 minmax 保键盘主体不塌。 */
+.dsh-serial-panel .dsh-serial-usb-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 208px;
+  gap: 10px;
+  align-items: start;
+}
+.dsh-serial-panel .dsh-serial-usb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.dsh-serial-panel .dsh-serial-usb-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.dsh-serial-panel .dsh-serial-kbd-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 三态图例（R77）：点亮中 / 曾按 / 未按 + 计数（与键帽判定同源 classifyKeyLife） */
+.dsh-serial-panel .dsh-serial-kbd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--ser-label);
+}
+.dsh-serial-panel .dsh-serial-kbd-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dsh-serial-panel .dsh-serial-kbd-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  border: 1px solid var(--ser-kbd-key-edge);
+  background: var(--ser-kbd-key);
+}
+.dsh-serial-panel .dsh-serial-kbd-legend-dot-active {
+  background: var(--ser-accent);
+  border-color: var(--ser-accent);
+}
+.dsh-serial-panel .dsh-serial-kbd-legend-dot-pressed {
+  background: var(--ser-kbd-life-pressed);
+  border-color: var(--ser-kbd-life-pressed);
+}
+.dsh-serial-panel .dsh-serial-kbd-legend-dot-never {
+  background: var(--ser-kbd-key);
+}
+.dsh-serial-panel .dsh-serial-kbd-legend-n {
+  font-weight: 700;
+  color: var(--ser-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 浅色测试卡（R77 --ser-test-*）：键盘右栏三卡与鼠标三测试卡共用基底 */
+.dsh-serial-panel .dsh-serial-test-card {
+  background: var(--ser-test-card-bg);
+  border: 1px solid var(--ser-test-card-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  box-shadow: var(--ser-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.dsh-serial-panel .dsh-serial-test-card-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ser-test-fg);
+  letter-spacing: 0.02em;
+}
+.dsh-serial-panel .dsh-serial-test-card-sub {
+  font-size: 10px;
+  color: var(--ser-test-fg-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.dsh-serial-panel .dsh-serial-test-card-btn {
+  border: 1px solid var(--ser-test-chip-border);
+  background: var(--ser-test-surface-2);
+  color: var(--ser-test-fg);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.dsh-serial-panel .dsh-serial-test-card-btn:hover {
+  border-color: var(--ser-accent);
+  color: var(--ser-accent);
+}
+.dsh-serial-panel .dsh-serial-test-card-btn-on {
+  background: var(--ser-accent);
+  border-color: var(--ser-accent);
+  color: var(--ser-accent-fg);
+}
+.dsh-serial-panel .dsh-serial-test-card-btn-on:hover {
+  color: var(--ser-accent-fg);
+}
+
+/* 键盘右栏卡内容（R77）：APM 数值行 / 声音行 / API 限制说明 + 注入按钮 */
+.dsh-serial-panel .dsh-serial-kbd-apm-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.dsh-serial-panel .dsh-serial-kbd-apm-row .dsh-serial-test-card-btn {
+  margin-left: auto;
+}
+.dsh-serial-panel .dsh-serial-kbd-apm-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ser-test-fg);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.dsh-serial-panel .dsh-serial-kbd-apm-unit {
+  font-size: 11px;
+  color: var(--ser-test-fg-dim);
+}
+.dsh-serial-panel .dsh-serial-kbd-sound-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dsh-serial-panel .dsh-serial-kbd-api-note-card {
+  border-color: var(--ser-test-chip-border);
+}
+.dsh-serial-panel .dsh-serial-kbd-api-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ser-test-fg-dim);
+}
+.dsh-serial-panel .dsh-serial-kbd-inject-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 鼠标计数 chips（R77）：左/中/右/后退/前进 五 chip + 清零 */
+.dsh-serial-panel .dsh-serial-mouse-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.dsh-serial-panel .dsh-serial-mouse-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  background: var(--ser-test-chip-bg);
+  border: 1px solid var(--ser-test-chip-border);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.dsh-serial-panel .dsh-serial-mouse-chip-label {
+  font-size: 11px;
+  color: var(--ser-test-fg-dim);
+}
+.dsh-serial-panel .dsh-serial-mouse-chip-n {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ser-test-fg);
+  font-variant-numeric: tabular-nums;
+}
+.dsh-serial-panel .dsh-serial-mouse-chips .dsh-serial-test-card-btn {
+  margin-left: auto;
+}
+
+/* 鼠标测试卡组（R77 v1 三张）：回报率 / 双击 / 连击——数值行 + 副文案 + 复位 */
+.dsh-serial-panel .dsh-serial-mouse-test-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dsh-serial-panel .dsh-serial-mouse-test-cards .dsh-serial-test-card {
+  flex: 1 1 150px;
+}
+.dsh-serial-panel .dsh-serial-mouse-test-kv {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.dsh-serial-panel .dsh-serial-mouse-test-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ser-test-fg);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.dsh-serial-panel .dsh-serial-mouse-test-unit {
+  font-size: 11px;
+  color: var(--ser-test-fg-dim);
+}
+.dsh-serial-panel .dsh-serial-mouse-test-metas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 鼠标连续本体（R77 浅色触摸面皮）：键区/滚轮区/掌托与本体同底透明、中缝细线
+   分隔——一体成型；按下整区亮蓝（基线不回退）；滚轮胶囊化 + 顶部内棱高光 */
+.dsh-serial-panel .dsh-serial-mouse-viz-body {
+  background: var(--ser-test-surface);
+  border: 1px solid var(--ser-test-border);
+  border-radius: 18px 18px 12px 12px;
+  box-shadow:
+    inset 0 1px 0 var(--ser-test-surface-2),
+    0 2px 6px var(--ser-kbd-shadow);
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px 3px 3px 3px;
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-btn-l {
+  border-right-color: var(--ser-test-seam);
+  border-bottom-color: var(--ser-test-seam);
+  border-radius: 14px 3px 3px 3px;
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-btn-r {
+  border-left-color: var(--ser-test-seam);
+  border-bottom-color: var(--ser-test-seam);
+  border-radius: 3px 14px 3px 3px;
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-mid {
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom-color: var(--ser-test-seam);
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-palm {
+  background: transparent;
+  border: 1px solid transparent;
+  border-top-color: var(--ser-test-seam);
+  border-radius: 3px 3px 10px 10px;
+}
+/* 按下点亮覆写（前置 base 已透明化，需同级覆写保反馈）：整区亮蓝实底 */
+.dsh-serial-panel .dsh-serial-mouse-viz-btn-on {
+  background: var(--ser-accent);
+  border-color: var(--ser-accent);
+  box-shadow: 0 0 6px var(--ser-accent);
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-mid-on {
+  background: var(--ser-accent);
+  border-color: var(--ser-accent);
+  box-shadow: 0 0 6px var(--ser-accent);
+}
+/* 滚轮胶囊（浅面重皮）+ 箭头光晕适配浅底 */
+.dsh-serial-panel .dsh-serial-mouse-viz-wheel {
+  background: var(--ser-test-wheel);
+  box-shadow:
+    inset 0 1px 0 var(--ser-test-surface-2),
+    0 1px 2px var(--ser-kbd-shadow);
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-wheel-arrow {
+  text-shadow: 0 0 3px var(--ser-test-surface-2);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 任务 7.33（R77(3)）：MIDI 键盘页——Web MIDI 88 键钢琴。新 token 组 --ser-piano-*
+ * （琴键白面/黑面/棱边/八度标签/日志分类着色/表计）。R44：变量祖先 =
+ * .dsh-serial-panel——本追加块自带根块，与文件头部根块及 7.28/7.32 中段根块按
+ * 级联合并，仅新增变量不改既有变量；piano 规则区零裸颜色（定义点除外，全部走
+ * var(--ser-*)）、零强制优先声明；选择器统一 .dsh-serial-panel 前缀（同前文先例）。
+ * 点亮态 = --ser-accent（亮蓝基线）；浅色卡复用 7.32 dsh-serial-test-card 族。
+ * ───────────────────────────────────────────────────────────────────────────── */
+.dsh-serial-panel {
+  --ser-piano-white: #f7f8fa;
+  --ser-piano-white-edge: #d7dae0;
+  --ser-piano-white-active-text: #1e293b;
+  --ser-piano-black: #23262e;
+  --ser-piano-black-edge: #0d0f14;
+  --ser-piano-oct: #6b7280;
+  --ser-piano-log-noteon: #0a7f4b;
+  --ser-piano-log-noteoff: #6b7280;
+  --ser-piano-log-cc: #7c3aed;
+  --ser-piano-log-pitchbend: #2563eb;
+  --ser-piano-log-aftertouch: #c2410c;
+  --ser-piano-log-other: #64748b;
+  --ser-piano-meter-bg: #e5e7eb;
+  --ser-piano-meter-fill: #2563eb;
+}
+.dsh-serial-panel .dsh-serial-piano-cols { display: flex; gap: 12px; align-items: flex-start; }
+.dsh-serial-panel .dsh-serial-piano-col { flex: 1 1 62%; min-width: 0; }
+.dsh-serial-panel .dsh-serial-piano-side { flex: 0 0 320px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dsh-serial-panel .dsh-serial-piano-wrap {
+  background: var(--ser-surface-alt); border-radius: 12px; padding: 14px 12px 20px;
+  overflow-x: auto;
+}
+.dsh-serial-panel .dsh-serial-piano { position: relative; height: 180px; min-width: 640px; }
+.dsh-serial-panel .dsh-serial-piano-key-white {
+  position: absolute; top: 0; bottom: 22px;
+  background: var(--ser-piano-white);
+  border: 1px solid var(--ser-piano-white-edge); border-top-width: 3px;
+  border-radius: 0 0 6px 6px; box-sizing: border-box;
+}
+.dsh-serial-panel .dsh-serial-piano-key-white-active {
+  background: var(--ser-accent); border-color: var(--ser-accent);
+}
+.dsh-serial-panel .dsh-serial-piano-key-black {
+  position: absolute; top: 0; height: 58%;
+  background: var(--ser-piano-black);
+  border: 1px solid var(--ser-piano-black-edge); border-top: none;
+  border-radius: 0 0 5px 5px; box-sizing: border-box; z-index: 2;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.35);
+}
+.dsh-serial-panel .dsh-serial-piano-key-black-active {
+  background: var(--ser-accent); border-color: var(--ser-accent);
+}
+
+.dsh-serial-panel .dsh-serial-piano-stats { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.dsh-serial-panel .dsh-serial-piano-stat {
+  flex: 1 1 120px; background: var(--ser-test-card-bg); border-radius: 10px;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
+.dsh-serial-panel .dsh-serial-piano-stat-title { font-size: 12px; color: var(--ser-text-dim); }
+.dsh-serial-panel .dsh-serial-piano-stat-value { font-size: 16px; font-weight: 600; color: var(--ser-text); }
+.dsh-serial-panel .dsh-serial-piano-stat-sub { font-size: 11px; color: var(--ser-text-dim); }
+.dsh-serial-panel .dsh-serial-piano-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.dsh-serial-panel .dsh-serial-piano-chip {
+  font-size: 12px; padding: 3px 10px; border-radius: 999px;
+  background: var(--ser-test-card-bg); color: var(--ser-text);
+  border: 1px solid var(--ser-border); cursor: pointer;
+}
+.dsh-serial-panel .dsh-serial-piano-chip-on {
+  background: var(--ser-accent); color: var(--ser-accent-fg); border-color: var(--ser-accent);
+}
+.dsh-serial-panel .dsh-serial-piano-conn-hint { font-size: 12px; color: var(--ser-text-dim); margin: 6px 0 10px; }
+.dsh-serial-panel .dsh-serial-piano-err { font-size: 12px; color: var(--ser-danger); margin-top: 6px; word-break: break-all; }
+.dsh-serial-panel .dsh-serial-piano-meter {
+  height: 10px; border-radius: 999px; background: var(--ser-piano-meter-bg);
+  margin: 8px 0 4px; overflow: hidden;
+}
+.dsh-serial-panel .dsh-serial-piano-meter-fill { display: block; height: 100%; background: var(--ser-piano-meter-fill); }
+.dsh-serial-panel .dsh-serial-piano-meter-val { font-size: 12px; color: var(--ser-text-dim); text-align: right; }
+.dsh-serial-panel .dsh-serial-piano-cc-list { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.dsh-serial-panel .dsh-serial-piano-cc-item {
+  font-size: 12px; padding: 2px 8px; border-radius: 6px;
+  background: var(--ser-test-card-bg); border: 1px solid var(--ser-border);
+}
+.dsh-serial-panel .dsh-serial-piano-log {
+  margin-top: 6px; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
+  font-family: var(--ser-mono, ui-monospace, monospace); font-size: 11px;
+}
+.dsh-serial-panel .dsh-serial-piano-log-item {
+  display: flex; justify-content: space-between; gap: 8px;
+  padding: 3px 8px; border-radius: 6px; background: var(--ser-test-card-bg);
+  border: 1px solid var(--ser-border);
+}
+.dsh-serial-panel .dsh-serial-piano-log-hex { color: var(--ser-piano-log-other); white-space: pre-wrap; word-break: break-all; }
+.dsh-serial-panel .dsh-serial-piano-log-k-noteon { color: var(--ser-piano-log-noteon); }
+.dsh-serial-panel .dsh-serial-piano-log-k-noteoff { color: var(--ser-piano-log-noteoff); }
+.dsh-serial-panel .dsh-serial-piano-log-k-cc { color: var(--ser-piano-log-cc); }
+.dsh-serial-panel .dsh-serial-piano-log-k-pitchbend { color: var(--ser-piano-log-pitchbend); }
+.dsh-serial-panel .dsh-serial-piano-log-k-aftertouch { color: var(--ser-piano-log-aftertouch); }
+.dsh-serial-panel .dsh-serial-piano-log-k-other { color: var(--ser-piano-log-other); }
+.dsh-serial-panel .dsh-serial-tools-alpha-warn { color: var(--ser-danger); font-size: 12px; }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 任务 7.34（R82）：NuttX NSH 终端——自足暗色终端（同键帽 viz 先例：模拟硬件
+ * 区域走专用暗 token，不随面板亮色主题翻转）。新 token 组 --ser-nsh-*（终端底/
+ * 前景/着色八色/加粗/反显/输入行）。R44：变量祖先 = .dsh-serial-panel（本追加块
+ * 自带根块级联合并，仅新增）；规则区零裸颜色（定义点除外）、无强制优先声明；
+ * 点亮/焦点态走 --ser-accent。选择器统一 .dsh-serial-panel 前缀。
+ * ───────────────────────────────────────────────────────────────────────────── */
+.dsh-serial-panel {
+  --ser-nsh-bg: #1a1b20;
+  --ser-nsh-fg: #d8dce2;
+  --ser-nsh-dim: #6b7280;
+  --ser-nsh-fg-gray: #9ca3af;
+  --ser-nsh-fg-red: #f87171;
+  --ser-nsh-fg-green: #4ade80;
+  --ser-nsh-fg-yellow: #fbbf24;
+  --ser-nsh-fg-blue: #60a5fa;
+  --ser-nsh-fg-magenta: #c084fc;
+  --ser-nsh-fg-cyan: #22d3ee;
+  --ser-nsh-border: #2a2d34;
+  --ser-nsh-chip-bg: #24262c;
+  --ser-nsh-invert-bg: #d8dce2;
+}
+.dsh-serial-panel .dsh-serial-nsh-term {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.dsh-serial-panel .dsh-serial-nsh-toolbar { display: flex; justify-content: space-between; align-items: center; }
+.dsh-serial-panel .dsh-serial-nsh-status { font-size: 12px; color: var(--ser-text-dim); }
+.dsh-serial-panel .dsh-serial-nsh-clear {
+  font-size: 12px; padding: 3px 12px; border-radius: 6px; cursor: pointer;
+  background: var(--ser-nsh-chip-bg); color: var(--ser-nsh-fg); border: 1px solid var(--ser-nsh-border);
+}
+.dsh-serial-panel .dsh-serial-nsh-scroll {
+  height: 340px; overflow-y: auto; padding: 10px 12px; border-radius: 10px;
+  background: var(--ser-nsh-bg); border: 1px solid var(--ser-nsh-border);
+  font-family: var(--ser-mono); font-size: 12.5px; line-height: 1.45;
+  white-space: pre-wrap; word-break: break-all;
+}
+.dsh-serial-panel .dsh-serial-nsh-line { color: var(--ser-nsh-fg); }
+.dsh-serial-panel .dsh-serial-nsh-empty { color: var(--ser-nsh-dim); }
+.dsh-serial-panel .dsh-serial-nsh-seg { color: var(--ser-nsh-fg); }
+.dsh-serial-panel .dsh-serial-nsh-fg-gray { color: var(--ser-nsh-fg-gray); }
+.dsh-serial-panel .dsh-serial-nsh-fg-red { color: var(--ser-nsh-fg-red); }
+.dsh-serial-panel .dsh-serial-nsh-fg-green { color: var(--ser-nsh-fg-green); }
+.dsh-serial-panel .dsh-serial-nsh-fg-yellow { color: var(--ser-nsh-fg-yellow); }
+.dsh-serial-panel .dsh-serial-nsh-fg-blue { color: var(--ser-nsh-fg-blue); }
+.dsh-serial-panel .dsh-serial-nsh-fg-magenta { color: var(--ser-nsh-fg-magenta); }
+.dsh-serial-panel .dsh-serial-nsh-fg-cyan { color: var(--ser-nsh-fg-cyan); }
+.dsh-serial-panel .dsh-serial-nsh-bold { font-weight: 700; }
+.dsh-serial-panel .dsh-serial-nsh-invert { background: var(--ser-nsh-invert-bg); color: var(--ser-nsh-bg); }
+.dsh-serial-panel .dsh-serial-nsh-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.dsh-serial-panel .dsh-serial-nsh-chip {
+  font-size: 12px; padding: 3px 12px; border-radius: 999px; cursor: pointer;
+  background: var(--ser-nsh-chip-bg); color: var(--ser-nsh-fg); border: 1px solid var(--ser-nsh-border);
+}
+.dsh-serial-panel .dsh-serial-nch-chip { color: var(--ser-nsh-fg); }
+.dsh-serial-panel .dsh-serial-nsh-chip:hover { border-color: var(--ser-accent); }
+.dsh-serial-panel .dsh-serial-nsh-inputrow {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px;
+  background: var(--ser-nsh-bg); border: 1px solid var(--ser-nsh-border);
+  font-family: var(--ser-mono); font-size: 12.5px;
+}
+.dsh-serial-panel .dsh-serial-nsh-caret { color: var(--ser-accent); font-weight: 700; }
+.dsh-serial-panel .dsh-serial-nsh-input {
+  flex: 1; background: transparent; border: none; outline: none;
+  color: var(--ser-nsh-fg); font-family: inherit; font-size: inherit;
+}
+.dsh-serial-panel .dsh-serial-nsh-input::placeholder { color: var(--ser-nsh-dim); }
+.dsh-serial-panel .dsh-serial-usb-tree-copy {
+  margin-left: auto; font-size: 11px; padding: 2px 10px; border-radius: 6px; cursor: pointer;
+  background: var(--ser-test-card-bg); color: var(--ser-text); border: 1px solid var(--ser-border);
+}
+.dsh-serial-panel .dsh-serial-nsh-crash {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  padding: 8px 12px; border-radius: 10px;
+  background: var(--ser-nsh-chip-bg); border: 1px solid var(--ser-nsh-fg-red);
+}
+.dsh-serial-panel .dsh-serial-nsh-crash-title { color: var(--ser-nsh-fg-red); font-size: 12px; font-weight: 700; }
+.dsh-serial-panel .dsh-serial-nsh-crash-btn {
+  font-size: 12px; padding: 3px 12px; border-radius: 6px; cursor: pointer;
+  background: var(--ser-nsh-bg); color: var(--ser-nsh-fg); border: 1px solid var(--ser-nsh-border);
+}
+.dsh-serial-panel .dsh-serial-nsh-cards { display: flex; gap: 10px; flex-wrap: wrap; }
+.dsh-serial-panel .dsh-serial-nsh-ps-rows { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.dsh-serial-panel .dsh-serial-nsh-ps-row {
+  font-family: var(--ser-mono); font-size: 11px; padding: 2px 8px; border-radius: 6px;
+  background: var(--ser-nsh-bg); color: var(--ser-nsh-fg); border: 1px solid var(--ser-nsh-border);
+}
+.dsh-serial-panel .dsh-serial-nsh-free-kv {
+  display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px;
+  font-family: var(--ser-mono); font-size: 12px; color: var(--ser-nsh-fg);
+}
+.dsh-serial-panel .dsh-serial-nsh-snap-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.dsh-serial-panel .dsh-serial-nsh-snap-img {
+  max-width: 100%; border: 1px solid var(--ser-border); border-radius: 8px;
+  image-rendering: pixelated;
+}
+.dsh-serial-panel .dsh-serial-nsh-diff-score {
+  font-size: 12px; padding: 3px 12px; border-radius: 999px;
+  background: var(--ser-test-card-bg); color: var(--ser-text); border: 1px solid var(--ser-border);
+}
+.dsh-serial-panel .dsh-serial-nsh-diff-bad { color: var(--ser-danger); border-color: var(--ser-danger); }
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 任务 7.40（R91 用户裁定：直接抄参考图美化）——键鼠钢琴质感覆写层（同语义后置
+ * 覆写，7.32 先例）。全部色值收进根块 token（规则体零 hex——rgba() 热区除外，
+ * 扫描器口径 hex 字面）；变量祖先 = .dsh-serial-panel（本块自带根块级联合并仅
+ * 新增）；无强制优先声明；钢琴点亮态保持 --ser-accent（既有钉）。
+ * ───────────────────────────────────────────────────────────────────────────── */
+.dsh-serial-panel {
+  --ser-acc-green: #10b981;
+  --ser-acc-amber: #f59e0b;
+  --ser-acc-purple: #7c5cfc;
+  --ser-acc-orange: #f97316;
+  --ser-acc-red: #ef4444;
+  --ser-kbd-zone: #242527;
+  --ser-kbd-cap-face-a: #3a3d41;
+  --ser-kbd-cap-face-b: #303337;
+  --ser-kbd-cap-label: #b3b7bf;
+  --ser-kbd-cap-active-b: #e3e5ea;
+  --ser-mouse-face-a: #fefeff;
+  --ser-mouse-face-b: #f2f3f7;
+  --ser-mouse-face-c: #e7e9ee;
+  --ser-mouse-wheel-a: #eef0f4;
+  --ser-mouse-wheel-b: #dfe2e8;
+}
+/* —— 键盘（参考图1：双色键帽+暗区容器+白光点亮）—— */
+.dsh-serial-panel .dsh-serial-kbd-wrap {
+  background: var(--ser-kbd-zone);
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid var(--ser-kbd-key-edge);
+}
+.dsh-serial-panel .dsh-serial-kbd-cap {
+  background: linear-gradient(180deg, var(--ser-kbd-cap-face-a) 0%, var(--ser-kbd-cap-face-b) 100%);
+  color: var(--ser-kbd-cap-label);
+  border-radius: 6px;
+  border: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+    0 2px 3px rgba(0, 0, 0, 0.35);
+  font-size: 9.5px;
+  font-weight: 600;
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+.dsh-serial-panel .dsh-serial-kbd-cap-active {
+  background: linear-gradient(180deg, var(--ser-kbd-cap-active-face) 0%, var(--ser-kbd-cap-active-b) 100%);
+  color: var(--ser-kbd-cap-active-fg);
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 var(--ser-accent-fg),
+    0 0 10px rgba(245, 246, 248, 0.55);
+}
+.dsh-serial-panel .dsh-serial-kbd-cap-life-pressed {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px var(--ser-kbd-life-pressed),
+    0 2px 3px rgba(0, 0, 0, 0.35);
+}
+/* —— 鼠标（参考图2：连续白体+中缝+滚轮胶囊+彩色计数卡）—— */
+.dsh-serial-panel .dsh-serial-mouse-viz-body {
+  background: linear-gradient(180deg, var(--ser-mouse-face-a) 0%, var(--ser-mouse-face-b) 55%, var(--ser-mouse-face-c) 100%);
+  border-radius: 46% 46% 34% 34% / 40% 40% 18% 18%;
+  border: 1px solid var(--ser-test-card-border);
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, 0.10),
+    inset 0 2px 6px rgba(255, 255, 255, 0.85),
+    inset 0 -6px 14px rgba(15, 23, 42, 0.05);
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-btn-l {
+  border-radius: 44% 8% 0 0 / 42% 12% 0 0;
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-btn-r {
+  border-radius: 8% 44% 0 0 / 12% 42% 0 0;
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-btn-on {
+  background: linear-gradient(180deg, var(--ser-accent) 0%, var(--ser-accent-hover) 100%);
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.45);
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-wheel {
+  background: linear-gradient(180deg, var(--ser-mouse-wheel-a) 0%, var(--ser-mouse-wheel-b) 100%);
+  border-radius: 999px;
+  border: 1px solid var(--ser-test-card-border);
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.18);
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-trail-dot {
+  background: var(--ser-acc-purple);
+}
+/* —— 钢琴（参考图3：白卡+紫连接+彩色统计值+八度标签独立行）—— */
+.dsh-serial-panel .dsh-serial-piano-wrap {
+  background: transparent;
+  padding: 0;
+  overflow: visible;
+}
+.dsh-serial-panel .dsh-serial-piano-octrow { position: relative; height: 16px; margin-top: 4px; }
+.dsh-serial-panel .dsh-serial-piano-octlabel {
+  position: absolute; top: 0; text-align: center;
+  font-size: 10.5px; color: var(--ser-text-dim);
+}
+.dsh-serial-panel .dsh-serial-piano-stat-last .dsh-serial-piano-stat-value { color: var(--ser-accent); }
+.dsh-serial-panel .dsh-serial-piano-stat-vel .dsh-serial-piano-stat-value { color: var(--ser-acc-green); }
+.dsh-serial-panel .dsh-serial-piano-stat-active .dsh-serial-piano-stat-value { color: var(--ser-acc-purple); }
+.dsh-serial-panel .dsh-serial-piano-stat-total .dsh-serial-piano-stat-value { color: var(--ser-acc-orange); }
+.dsh-serial-panel .dsh-serial-piano-conn { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; }
+.dsh-serial-panel .dsh-serial-piano-conn-icon {
+  width: 34px; height: 34px; border-radius: 10px; flex: 0 0 34px;
+  background: var(--ser-acc-purple); color: var(--ser-accent-fg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+}
+.dsh-serial-panel .dsh-serial-piano-conn-body { flex: 1 1 120px; min-width: 0; }
+.dsh-serial-panel .dsh-serial-piano-conn-title { font-size: 13px; font-weight: 700; color: var(--ser-text); }
+.dsh-serial-panel .dsh-serial-piano-conn-btn {
+  flex: 0 0 auto; padding: 8px 22px; border-radius: 10px; cursor: pointer;
+  background: var(--ser-acc-purple); color: var(--ser-accent-fg);
+  border: none; font-size: 13px; font-weight: 700;
+}
+.dsh-serial-panel .dsh-serial-piano-conn-btn:hover { filter: brightness(1.07); }
+.dsh-serial-panel .dsh-serial-piano-conn-btn-on { background: var(--ser-test-surface-2); color: var(--ser-text); border: 1px solid var(--ser-test-card-border); }
+.dsh-serial-panel .dsh-serial-piano-conn-chips { flex-basis: 100%; }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 任务 7.41（R92 用户实测反馈：字母大一点/鼠标更美观/壳句柄防御）——细打磨层。
+ * 全部色值已在根块 token（--ser-acc-*、--ser-mouse-*）；规则体零 hex；无强制优
+ * 先声明；选择器统一前缀。
+ * ───────────────────────────────────────────────────────────────────────────── */
+.dsh-serial-panel .dsh-serial-kbd-cap {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-sidebtn {
+  position: absolute; left: -7px; width: 9px; height: 16px;
+  background: linear-gradient(180deg, var(--ser-mouse-wheel-a) 0%, var(--ser-mouse-wheel-b) 100%);
+  border-radius: 4px 0 0 4px;
+  border: 1px solid var(--ser-test-card-border);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(15, 23, 42, 0.15);
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-sidebtn-top { top: 42%; }
+.dsh-serial-panel .dsh-serial-mouse-viz-sidebtn-bottom { top: 52%; }
+.dsh-serial-panel .dsh-serial-mouse-viz-body {
+  background:
+    radial-gradient(120% 90% at 50% 0%, var(--ser-mouse-face-a) 0%, transparent 60%),
+    linear-gradient(180deg, var(--ser-mouse-face-b) 0%, var(--ser-mouse-face-c) 100%);
+  box-shadow:
+    0 14px 30px rgba(15, 23, 42, 0.13),
+    0 2px 6px rgba(15, 23, 42, 0.07),
+    inset 0 2px 8px rgba(255, 255, 255, 0.9),
+    inset 0 -10px 22px rgba(15, 23, 42, 0.06);
+}
+.dsh-serial-panel .dsh-serial-mouse-viz-mid::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 34%;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}

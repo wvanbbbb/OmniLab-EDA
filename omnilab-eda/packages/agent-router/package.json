@@ -1,0 +1,7 @@
+{
+  "name": "@omnilab-eda/agent-router",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BYO-Agent stage router, multi-provider LLM adapter, and benchmark runner"
+}

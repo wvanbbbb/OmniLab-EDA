@@ -1,0 +1,49 @@
+{
+  "name": "@omnilab-eda/workbench",
+  "version": "0.1.0",
+  "description": "Standalone hardware debugging workbench",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/window.js",
+    "lib/types/**/*.d.ts",
+    "README.md",
+    "lib/cli.js"
+  ],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && tsdown",
+    "typecheck": "tsc --noEmit",
+    "watch": "tsdown --watch",
+    "test": "vitest run",
+    "dev:web": "pnpm build && node ./lib/cli.js"
+  },
+  "dependencies": {
+    "mqtt": "^5.16.0",
+    "serialport": "^13.0.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "~18.3.31",
+    "@types/react-dom": "~18.3.1",
+    "@types/ws": "^8.5.10",
+    "lightningcss": "^1.32.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "serialport": "^13.0.0",
+    "tsdown": "^0.22.2",
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.8",
+    "ws": "^8.18.0"
+  },
+  "license": "MIT"
+}

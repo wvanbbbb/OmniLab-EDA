@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+lib/
+build/
+*.tsbuildinfo
+
+# Logs & temporary files
+*.log
+*.bak*
+.tmp*
+tmp/
+coverage/
+
+# Environment & secrets (NEVER commit API keys!)
+.env
+.env.*
+!.env.example
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Hardware / simulator build artifacts
+firmware/**/build/
+firmware/**/.pio/
+packages/workbench/sim/lvgl/
+packages/workbench/sim/sim.exe
+packages/workbench/sim/sim

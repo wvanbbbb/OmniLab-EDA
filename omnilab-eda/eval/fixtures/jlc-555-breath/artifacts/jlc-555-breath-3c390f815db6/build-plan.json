@@ -1,0 +1,518 @@
+{
+  "projectName": "jlc-555-breath",
+  "projectSlug": "jlc-555-breath-3c390f815db6",
+  "description": "OmniLab-EDA F-555 jlc-555-breath-3c390f815db6",
+  "projectRoots": [
+    "C:\\Users\\Dell-PC\\Documents\\LCEDA-Pro\\projects",
+    "C:\\Users\\Dell-PC\\Documents\\LCEDA-Pro\\example-projects"
+  ],
+  "sheet": {
+    "inner": [
+      10,
+      10,
+      1160,
+      815
+    ],
+    "titleBlock": [
+      460,
+      10,
+      1160,
+      190
+    ],
+    "margin": 30
+  },
+  "blocks": [
+    [
+      50,
+      510,
+      410,
+      770,
+      "1. Type-C 5V Input & CC"
+    ],
+    [
+      50,
+      50,
+      410,
+      490,
+      "2. TP4056 Li-Ion Charger"
+    ],
+    [
+      440,
+      610,
+      1120,
+      770,
+      "3. Battery & Power Switch"
+    ],
+    [
+      440,
+      230,
+      1120,
+      590,
+      "4. CMOS 555 Breathing LED"
+    ]
+  ],
+  "layout": [
+    {
+      "block": 1,
+      "designator": "J1",
+      "role": "usbC",
+      "x": 240,
+      "y": 630,
+      "rotation": 0,
+      "part": {
+        "uuid": "74d31c19993b4b9581f3175a7da4b280",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "TYPE-C-31-M-12",
+        "lcscId": "C165948"
+      }
+    },
+    {
+      "block": 1,
+      "designator": "R1",
+      "role": "r5k1",
+      "x": 130,
+      "y": 650,
+      "rotation": 180,
+      "nets": {
+        "1": "CC1",
+        "2": "GND"
+      },
+      "part": {
+        "uuid": "b5d09b57bc354a60b86d6a6308651647",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF5101T5E",
+        "lcscId": "C23186"
+      }
+    },
+    {
+      "block": 1,
+      "designator": "R2",
+      "role": "r5k1",
+      "x": 130,
+      "y": 590,
+      "rotation": 180,
+      "nets": {
+        "1": "CC2",
+        "2": "GND"
+      },
+      "part": {
+        "uuid": "b5d09b57bc354a60b86d6a6308651647",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF5101T5E",
+        "lcscId": "C23186"
+      }
+    },
+    {
+      "block": 2,
+      "designator": "C1",
+      "role": "c10u",
+      "x": 130,
+      "y": 420,
+      "rotation": 0,
+      "nets": {
+        "1": "VBUS",
+        "2": "GND"
+      },
+      "part": {
+        "uuid": "8c1f4a9e9d204b148b36ce719c891bd1",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CL21A106KAYNNNE_C15850",
+        "lcscId": "C15850"
+      }
+    },
+    {
+      "block": 2,
+      "designator": "U1",
+      "role": "charger",
+      "x": 240,
+      "y": 320,
+      "rotation": 0,
+      "nets": {
+        "1": "GND",
+        "2": "PROG",
+        "3": "GND",
+        "4": "VBUS",
+        "5": "VBAT",
+        "6": "STDBY",
+        "7": "CHRG",
+        "8": "VBUS"
+      },
+      "part": {
+        "uuid": "030d737ed3ea4c3ba2427a65e1c362f7",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "TP4056-42-ESOP8",
+        "lcscId": "C16581"
+      }
+    },
+    {
+      "block": 2,
+      "designator": "R3",
+      "role": "r1k2",
+      "x": 340,
+      "y": 240,
+      "rotation": 270,
+      "nets": {
+        "1": "PROG",
+        "2": "PROG_R"
+      },
+      "part": {
+        "uuid": "5ff010136db04b7a9334c6b08ca76f4d",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF1201T5E",
+        "lcscId": "C22765"
+      }
+    },
+    {
+      "block": 2,
+      "designator": "R8",
+      "role": "r12k",
+      "x": 340,
+      "y": 160,
+      "rotation": 270,
+      "nets": {
+        "1": "PROG_R",
+        "2": "GND"
+      },
+      "part": {
+        "uuid": "c0e62b9654ad41e4be04ba5f1c35ce65",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF1202T5E",
+        "lcscId": "C22790"
+      }
+    },
+    {
+      "block": 2,
+      "designator": "R4",
+      "role": "r1k",
+      "x": 90,
+      "y": 320,
+      "rotation": 0,
+      "nets": {
+        "1": "VBUS",
+        "2": "CHRG_LED_A"
+      },
+      "part": {
+        "uuid": "18db11499a04403ba8c98e2f7a687fbc",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF1001T5E",
+        "lcscId": "C21190"
+      }
+    },
+    {
+      "block": 2,
+      "designator": "D1",
+      "role": "ledRed",
+      "x": 140,
+      "y": 320,
+      "rotation": 180,
+      "nets": {
+        "A": "CHRG_LED_A",
+        "K": "CHRG"
+      },
+      "part": {
+        "uuid": "65165b87e36a420bb0f83c56de791b8f",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "NCD0805R1",
+        "lcscId": "C84256"
+      }
+    },
+    {
+      "block": 2,
+      "designator": "R5",
+      "role": "r1k",
+      "x": 90,
+      "y": 230,
+      "rotation": 0,
+      "nets": {
+        "1": "VBUS",
+        "2": "STDBY_LED_A"
+      },
+      "part": {
+        "uuid": "18db11499a04403ba8c98e2f7a687fbc",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF1001T5E",
+        "lcscId": "C21190"
+      }
+    },
+    {
+      "block": 2,
+      "designator": "D2",
+      "role": "ledGreen",
+      "x": 140,
+      "y": 230,
+      "rotation": 180,
+      "nets": {
+        "A": "STDBY_LED_A",
+        "K": "STDBY"
+      },
+      "part": {
+        "uuid": "52fdefd7f63c4d58a4856ea3989e5a74",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "19-217/GHC-YR1S2/3T",
+        "lcscId": "C72043"
+      }
+    },
+    {
+      "block": 2,
+      "designator": "C2",
+      "role": "c10u",
+      "x": 350,
+      "y": 420,
+      "rotation": 0,
+      "nets": {
+        "1": "VBAT",
+        "2": "GND"
+      },
+      "part": {
+        "uuid": "8c1f4a9e9d204b148b36ce719c891bd1",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CL21A106KAYNNNE_C15850",
+        "lcscId": "C15850"
+      }
+    },
+    {
+      "block": 3,
+      "designator": "J2",
+      "role": "battery",
+      "x": 550,
+      "y": 670,
+      "rotation": 0,
+      "nets": {
+        "1": "VBAT",
+        "2": "GND"
+      },
+      "part": {
+        "uuid": "b5207ff55eaf4225b6e0c3e9f7accd93",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "B2B-PH-K-S(LF)(SN)",
+        "lcscId": "C131337"
+      }
+    },
+    {
+      "block": 3,
+      "designator": "SW1",
+      "role": "slide",
+      "x": 740,
+      "y": 660,
+      "rotation": 0,
+      "nets": {
+        "1": "VBAT",
+        "2": "VCC_SYS",
+        "3": null,
+        "4": null,
+        "5": null
+      },
+      "part": {
+        "uuid": "720d0a804f6e47c1bf966facb53399a5",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "MSK12C02-HB",
+        "lcscId": "C431541"
+      }
+    },
+    {
+      "block": 3,
+      "designator": "C4",
+      "role": "c100n",
+      "x": 940,
+      "y": 670,
+      "rotation": 0,
+      "nets": {
+        "1": "VCC_SYS",
+        "2": "GND"
+      },
+      "part": {
+        "uuid": "96b39256cc3f4d80bd3b503deb4f3328",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CC0603KRX7R9BB104",
+        "lcscId": "C14663"
+      }
+    },
+    {
+      "block": 4,
+      "designator": "U2",
+      "role": "timer",
+      "x": 590,
+      "y": 410,
+      "rotation": 180,
+      "nets": {
+        "1": "GND",
+        "2": "RC_RAMP",
+        "3": "BREATH_OUT",
+        "4": "VCC_SYS",
+        "5": "CONT",
+        "6": "RC_RAMP",
+        "7": null,
+        "8": "VCC_SYS"
+      },
+      "part": {
+        "uuid": "ac780a40a9bd4f9eba20304e72fe0e49",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "TLC555CDR",
+        "lcscId": "C6986"
+      }
+    },
+    {
+      "block": 4,
+      "designator": "C5",
+      "role": "c100n",
+      "x": 510,
+      "y": 460,
+      "rotation": 90,
+      "nets": {
+        "1": "CONT",
+        "2": "GND"
+      },
+      "part": {
+        "uuid": "96b39256cc3f4d80bd3b503deb4f3328",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CC0603KRX7R9BB104",
+        "lcscId": "C14663"
+      }
+    },
+    {
+      "block": 4,
+      "designator": "R6",
+      "role": "r100k",
+      "x": 740,
+      "y": 480,
+      "rotation": 0,
+      "nets": {
+        "1": "BREATH_OUT",
+        "2": "RC_RAMP"
+      },
+      "part": {
+        "uuid": "40ff282b3d594c33b798d1707d8406cb",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF1003T5E",
+        "lcscId": "C25803"
+      }
+    },
+    {
+      "block": 4,
+      "designator": "C3",
+      "role": "c10u",
+      "x": 740,
+      "y": 320,
+      "rotation": 270,
+      "nets": {
+        "1": "RC_RAMP",
+        "2": "GND"
+      },
+      "part": {
+        "uuid": "8c1f4a9e9d204b148b36ce719c891bd1",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CL21A106KAYNNNE_C15850",
+        "lcscId": "C15850"
+      }
+    },
+    {
+      "block": 4,
+      "designator": "C7",
+      "role": "c10u",
+      "x": 790,
+      "y": 320,
+      "rotation": 270,
+      "nets": {
+        "1": "RC_RAMP",
+        "2": "GND"
+      },
+      "part": {
+        "uuid": "8c1f4a9e9d204b148b36ce719c891bd1",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CL21A106KAYNNNE_C15850",
+        "lcscId": "C15850"
+      }
+    },
+    {
+      "block": 4,
+      "designator": "R9",
+      "role": "r10k",
+      "x": 800,
+      "y": 380,
+      "rotation": 0,
+      "nets": {
+        "1": "RC_RAMP",
+        "2": "LED_RAMP"
+      },
+      "part": {
+        "uuid": "b948db94476e4027ac8953235755ec96",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF1002T5E",
+        "lcscId": "C25804"
+      }
+    },
+    {
+      "block": 4,
+      "designator": "C6",
+      "role": "cRamp",
+      "x": 880,
+      "y": 320,
+      "rotation": 270,
+      "nets": {
+        "1": "LED_RAMP",
+        "2": "GND"
+      },
+      "part": {
+        "uuid": "7f87cb16bd494d889088e74cc5bee9b1",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CL21A476MQYNNNE",
+        "lcscId": "C16780"
+      }
+    },
+    {
+      "block": 4,
+      "designator": "Q1",
+      "role": "npn",
+      "x": 920,
+      "y": 380,
+      "rotation": 0,
+      "nets": {
+        "1": "LED_RAMP",
+        "2": "LED_DRV",
+        "3": "VCC_SYS"
+      },
+      "part": {
+        "uuid": "e84258a7c4c54ed6b903438d47c3f671",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "MMBT3904(RANGE:100-300)",
+        "lcscId": "C20526"
+      }
+    },
+    {
+      "block": 4,
+      "designator": "R7",
+      "role": "r220",
+      "x": 980,
+      "y": 310,
+      "rotation": 0,
+      "nets": {
+        "1": "LED_DRV",
+        "2": "BREATH_LED_A"
+      },
+      "part": {
+        "uuid": "5838c5089bf2441c9c491337f593e7a2",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF2200T5E",
+        "lcscId": "C22962"
+      }
+    },
+    {
+      "block": 4,
+      "designator": "D3",
+      "role": "ledBreath",
+      "x": 1030,
+      "y": 320,
+      "rotation": 0,
+      "nets": {
+        "A": "BREATH_LED_A",
+        "K": "GND"
+      },
+      "part": {
+        "uuid": "8d4bcee940e744f6adfe09da69d8bcba",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "19-217/R6C-AL1M2VY/3T",
+        "lcscId": "C72044"
+      }
+    }
+  ]
+}

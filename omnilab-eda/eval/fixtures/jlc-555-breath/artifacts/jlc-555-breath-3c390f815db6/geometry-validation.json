@@ -1,0 +1,13 @@
+{
+  "anchors": 25,
+  "power": 30,
+  "wires": 117,
+  "rectangles": 4,
+  "titles": [
+    "1. Type-C 5V Input & CC",
+    "2. TP4056 Li-Ion Charger",
+    "3. Battery & Power Switch",
+    "4. CMOS 555 Breathing LED"
+  ],
+  "grid": 10
+}

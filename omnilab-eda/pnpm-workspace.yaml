@@ -1,0 +1,6 @@
+packages:
+  - "packages/*"
+
+# Preserve pnpm 11 prebuild policy for serialport on Windows
+allowBuilds:
+  '@serialport/bindings-cpp': false

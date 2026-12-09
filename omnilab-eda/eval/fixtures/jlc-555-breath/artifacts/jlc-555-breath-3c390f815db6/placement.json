@@ -1,0 +1,493 @@
+{
+  "projectId": "911dc81ccb39ddb97b81ccde4fdda1ad130ce185ce8533e1565d79faedc4e3b8",
+  "schematicUuid": "b7f637e74d7c44c6",
+  "page": {
+    "titleBlockData": {
+      "Symbol": {
+        "showTitle": false,
+        "showValue": false,
+        "value": "Drawing-Symbol_A4"
+      },
+      "Company": {
+        "showTitle": false,
+        "showValue": false,
+        "value": "嘉立创EDA"
+      },
+      "Drawed": {
+        "showTitle": false,
+        "showValue": true,
+        "value": ""
+      },
+      "Reviewed": {
+        "showTitle": false,
+        "showValue": true,
+        "value": ""
+      },
+      "Part Number": {
+        "showTitle": false,
+        "showValue": true,
+        "value": ""
+      },
+      "Version": {
+        "showTitle": false,
+        "showValue": false,
+        "value": "V1.0"
+      },
+      "Page Size": {
+        "showTitle": false,
+        "showValue": false,
+        "value": "A4"
+      },
+      "@Project Name": {
+        "showTitle": false,
+        "showValue": false,
+        "value": "jlc-555-breath-3c390f815db6"
+      },
+      "@Update Date": {
+        "showTitle": false,
+        "showValue": false,
+        "value": "2026-12-09"
+      },
+      "@Create Date": {
+        "showTitle": false,
+        "showValue": false,
+        "value": "2026-12-09"
+      },
+      "Device": {
+        "showTitle": null,
+        "showValue": null,
+        "value": "Drawing-Symbol_A4"
+      },
+      "@Board Name": {
+        "showTitle": null,
+        "showValue": null,
+        "value": ""
+      },
+      "@Page Name": {
+        "showTitle": null,
+        "showValue": null,
+        "value": "P1"
+      },
+      "@Create Time": {
+        "showTitle": null,
+        "showValue": null,
+        "value": "15:31:55"
+      },
+      "@Page Count": {
+        "showTitle": null,
+        "showValue": null,
+        "value": 1
+      },
+      "@Page No": {
+        "showTitle": null,
+        "showValue": null,
+        "value": 1
+      },
+      "@Schematic Name": {
+        "showTitle": null,
+        "showValue": null,
+        "value": "Schematic1"
+      },
+      "@Update Time": {
+        "showTitle": null,
+        "showValue": null,
+        "value": "15:31:57"
+      },
+      "@Assembly Variant": {
+        "showTitle": null,
+        "showValue": null,
+        "value": "Basic"
+      },
+      "Border": {
+        "showTitle": null,
+        "showValue": null,
+        "value": "1"
+      },
+      "Title Block Position": {
+        "showTitle": null,
+        "showValue": null,
+        "value": "3"
+      },
+      "Size": {
+        "showTitle": null,
+        "showValue": null,
+        "value": "A4"
+      },
+      "Width": {
+        "showTitle": null,
+        "showValue": null,
+        "value": 1170
+      },
+      "Height": {
+        "showTitle": null,
+        "showValue": null,
+        "value": 825
+      },
+      "Region Start": {
+        "showTitle": null,
+        "showValue": null,
+        "value": "1"
+      },
+      "X Region Count": {
+        "showTitle": null,
+        "showValue": null,
+        "value": 6
+      },
+      "Y Region Count": {
+        "showTitle": null,
+        "showValue": null,
+        "value": 4
+      },
+      "Blade Width": {
+        "showTitle": null,
+        "showValue": null,
+        "value": 10
+      },
+      "Color": {
+        "showTitle": null,
+        "showValue": null,
+        "value": ""
+      },
+      "Title Block": {
+        "showTitle": null,
+        "showValue": null,
+        "value": "1"
+      },
+      "Name": {
+        "showTitle": null,
+        "showValue": null,
+        "value": ""
+      },
+      "Description": {
+        "showTitle": null,
+        "showValue": null,
+        "value": ""
+      },
+      "ID": {}
+    },
+    "showTitleBlock": true,
+    "itemType": "Schematic Page",
+    "uuid": "69bba88eefeac810",
+    "name": "P1",
+    "parentSchematicUuid": "b7f637e74d7c44c6"
+  },
+  "identity": {
+    "projectId": "911dc81ccb39ddb97b81ccde4fdda1ad130ce185ce8533e1565d79faedc4e3b8",
+    "schematicName": "Schematic1",
+    "pageName": "P1"
+  },
+  "components": [
+    {
+      "block": 1,
+      "designator": "J1",
+      "primitiveId": "b764e9d0a3624cfe",
+      "role": "usbC",
+      "lcscId": "C165948",
+      "pins": []
+    },
+    {
+      "block": 1,
+      "designator": "R1",
+      "primitiveId": "e807845601920c66",
+      "role": "r5k1",
+      "lcscId": "C23186",
+      "nets": {
+        "1": "CC1",
+        "2": "GND"
+      },
+      "pins": []
+    },
+    {
+      "block": 1,
+      "designator": "R2",
+      "primitiveId": "3b3fc16081ad723e",
+      "role": "r5k1",
+      "lcscId": "C23186",
+      "nets": {
+        "1": "CC2",
+        "2": "GND"
+      },
+      "pins": []
+    },
+    {
+      "block": 2,
+      "designator": "C1",
+      "primitiveId": "f6ee86ac66a87312",
+      "role": "c10u",
+      "lcscId": "C15850",
+      "nets": {
+        "1": "VBUS",
+        "2": "GND"
+      },
+      "pins": []
+    },
+    {
+      "block": 2,
+      "designator": "U1",
+      "primitiveId": "a3cce3d55bacd193",
+      "role": "charger",
+      "lcscId": "C16581",
+      "nets": {
+        "1": "GND",
+        "2": "PROG",
+        "3": "GND",
+        "4": "VBUS",
+        "5": "VBAT",
+        "6": "STDBY",
+        "7": "CHRG",
+        "8": "VBUS"
+      },
+      "pins": []
+    },
+    {
+      "block": 2,
+      "designator": "R3",
+      "primitiveId": "9a0a8080d469ecf4",
+      "role": "r1k2",
+      "lcscId": "C22765",
+      "nets": {
+        "1": "PROG",
+        "2": "PROG_R"
+      },
+      "pins": []
+    },
+    {
+      "block": 2,
+      "designator": "R8",
+      "primitiveId": "527fa9db4c4f879b",
+      "role": "r12k",
+      "lcscId": "C22790",
+      "nets": {
+        "1": "PROG_R",
+        "2": "GND"
+      },
+      "pins": []
+    },
+    {
+      "block": 2,
+      "designator": "R4",
+      "primitiveId": "d808d409d191ae5b",
+      "role": "r1k",
+      "lcscId": "C21190",
+      "nets": {
+        "1": "VBUS",
+        "2": "CHRG_LED_A"
+      },
+      "pins": []
+    },
+    {
+      "block": 2,
+      "designator": "D1",
+      "primitiveId": "0bba9946cc623d42",
+      "role": "ledRed",
+      "lcscId": "C84256",
+      "nets": {
+        "A": "CHRG_LED_A",
+        "K": "CHRG"
+      },
+      "pins": []
+    },
+    {
+      "block": 2,
+      "designator": "R5",
+      "primitiveId": "73640e5647f8681b",
+      "role": "r1k",
+      "lcscId": "C21190",
+      "nets": {
+        "1": "VBUS",
+        "2": "STDBY_LED_A"
+      },
+      "pins": []
+    },
+    {
+      "block": 2,
+      "designator": "D2",
+      "primitiveId": "3bed2c52db22d011",
+      "role": "ledGreen",
+      "lcscId": "C72043",
+      "nets": {
+        "A": "STDBY_LED_A",
+        "K": "STDBY"
+      },
+      "pins": []
+    },
+    {
+      "block": 2,
+      "designator": "C2",
+      "primitiveId": "e162a4e86ca3892a",
+      "role": "c10u",
+      "lcscId": "C15850",
+      "nets": {
+        "1": "VBAT",
+        "2": "GND"
+      },
+      "pins": []
+    },
+    {
+      "block": 3,
+      "designator": "J2",
+      "primitiveId": "5f56442903f7e877",
+      "role": "battery",
+      "lcscId": "C131337",
+      "nets": {
+        "1": "VBAT",
+        "2": "GND"
+      },
+      "pins": []
+    },
+    {
+      "block": 3,
+      "designator": "SW1",
+      "primitiveId": "70b65ee7307c99e4",
+      "role": "slide",
+      "lcscId": "C431541",
+      "nets": {
+        "1": "VBAT",
+        "2": "VCC_SYS",
+        "3": null,
+        "4": null,
+        "5": null
+      },
+      "pins": []
+    },
+    {
+      "block": 3,
+      "designator": "C4",
+      "primitiveId": "093abc6d77a125b1",
+      "role": "c100n",
+      "lcscId": "C14663",
+      "nets": {
+        "1": "VCC_SYS",
+        "2": "GND"
+      },
+      "pins": []
+    },
+    {
+      "block": 4,
+      "designator": "U2",
+      "primitiveId": "bda31864071d74b8",
+      "role": "timer",
+      "lcscId": "C6986",
+      "nets": {
+        "1": "GND",
+        "2": "RC_RAMP",
+        "3": "BREATH_OUT",
+        "4": "VCC_SYS",
+        "5": "CONT",
+        "6": "RC_RAMP",
+        "7": null,
+        "8": "VCC_SYS"
+      },
+      "pins": []
+    },
+    {
+      "block": 4,
+      "designator": "C5",
+      "primitiveId": "3a764c36fc613970",
+      "role": "c100n",
+      "lcscId": "C14663",
+      "nets": {
+        "1": "CONT",
+        "2": "GND"
+      },
+      "pins": []
+    },
+    {
+      "block": 4,
+      "designator": "R6",
+      "primitiveId": "4390a9c659639c28",
+      "role": "r100k",
+      "lcscId": "C25803",
+      "nets": {
+        "1": "BREATH_OUT",
+        "2": "RC_RAMP"
+      },
+      "pins": []
+    },
+    {
+      "block": 4,
+      "designator": "C3",
+      "primitiveId": "df3b5603ec04fb8e",
+      "role": "c10u",
+      "lcscId": "C15850",
+      "nets": {
+        "1": "RC_RAMP",
+        "2": "GND"
+      },
+      "pins": []
+    },
+    {
+      "block": 4,
+      "designator": "C7",
+      "primitiveId": "ba8430077a3e8aa8",
+      "role": "c10u",
+      "lcscId": "C15850",
+      "nets": {
+        "1": "RC_RAMP",
+        "2": "GND"
+      },
+      "pins": []
+    },
+    {
+      "block": 4,
+      "designator": "R9",
+      "primitiveId": "28d6f723fd38d794",
+      "role": "r10k",
+      "lcscId": "C25804",
+      "nets": {
+        "1": "RC_RAMP",
+        "2": "LED_RAMP"
+      },
+      "pins": []
+    },
+    {
+      "block": 4,
+      "designator": "C6",
+      "primitiveId": "735061ffb54c7619",
+      "role": "cRamp",
+      "lcscId": "C16780",
+      "nets": {
+        "1": "LED_RAMP",
+        "2": "GND"
+      },
+      "pins": []
+    },
+    {
+      "block": 4,
+      "designator": "Q1",
+      "primitiveId": "1f5e904a9a9e5c8e",
+      "role": "npn",
+      "lcscId": "C20526",
+      "nets": {
+        "1": "LED_RAMP",
+        "2": "LED_DRV",
+        "3": "VCC_SYS"
+      },
+      "pins": []
+    },
+    {
+      "block": 4,
+      "designator": "R7",
+      "primitiveId": "ebfbf27b076f79b3",
+      "role": "r220",
+      "lcscId": "C22962",
+      "nets": {
+        "1": "LED_DRV",
+        "2": "BREATH_LED_A"
+      },
+      "pins": []
+    },
+    {
+      "block": 4,
+      "designator": "D3",
+      "primitiveId": "972299620cd94ffd",
+      "role": "ledBreath",
+      "lcscId": "C72044",
+      "nets": {
+        "A": "BREATH_LED_A",
+        "K": "GND"
+      },
+      "pins": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@omnilab-eda/mcp-hub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Standardized Hardware MCP Servers (EDA / Component Select / Layout MCP / 3D Enclosure / HIL)"
+}

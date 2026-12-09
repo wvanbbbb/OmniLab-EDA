@@ -1,0 +1,7 @@
+{
+  "name": "@omnilab-eda/hil-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hardware-in-the-loop debug core (serial/wireless/USB/BLE dissectors + Virtual HIL fault simulator)"
+}
