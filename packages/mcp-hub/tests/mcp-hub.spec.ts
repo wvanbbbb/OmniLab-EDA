@@ -28,11 +28,11 @@ async function call<T>(client: Client, name: string, args: Record<string, unknow
   return { result, payload }
 }
 
-it('advertises exactly five implemented EDA tools and calls the injected doctor', async () => {
+it('advertises seven implemented tools and calls the injected doctor', async () => {
   const bridge = createEdaBridge({ executor: async () => ({ stdout: JSON.stringify({ ok: true, value: { connected: false } }), stderr: '' }) })
   const client = await connect(bridge)
   expect((await client.listTools()).tools.map(tool => tool.name).sort()).toEqual([
-    'eda_apply_eco', 'eda_circuit_audit', 'eda_doctor', 'eda_inspect_project', 'eda_rollback',
+    'eda_apply_eco', 'eda_circuit_audit', 'eda_doctor', 'eda_inspect_project', 'eda_rollback', 'enclosure_generate_scad', 'enclosure_render_prompt',
   ])
   expect((await call(client, 'eda_doctor')).payload).toMatchObject({ ok: true, data: { connected: false, runMode: 'offline' } })
 })

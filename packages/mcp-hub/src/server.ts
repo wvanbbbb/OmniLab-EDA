@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { createEdaBridge, type EdaBridge } from '@omnilab-eda/eda-bridge'
+import { registerEnclosureTools } from './tools/enclosure-tools.js'
 import { registerEdaTools } from './tools/eda-tools.js'
 
 export interface McpHubOptions {
@@ -12,6 +13,8 @@ export interface McpHubOptions {
 
 export function createOmniLabMcpServer(options: McpHubOptions = {}): McpServer {
   const server = new McpServer({ name: options.name ?? 'omnilab-eda', version: options.version ?? '0.1.0' })
-  registerEdaTools(server, options.bridge ?? createEdaBridge({ snapshotRoot: options.snapshotRoot, executable: options.lcedaCli }))
+  const bridge = options.bridge ?? createEdaBridge({ snapshotRoot: options.snapshotRoot, executable: options.lcedaCli })
+  registerEdaTools(server, bridge)
+  registerEnclosureTools(server, bridge)
   return server
 }

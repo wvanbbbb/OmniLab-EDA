@@ -6,6 +6,7 @@
 
 | 文档 | 内容说明 |
 | --- | --- |
+| [HANDOVER.md](./HANDOVER.md) | 项目交接文档：截至当前最新进度、已验证基线、待办排期、一键验证命令与本机避坑备忘 |
 | [onboarding.md](./onboarding.md) | 开发者与评委快速上手：环境依赖、嘉立创 EDA 专业版 CLI 验证、测试运行指引 |
 | [competition-guide.md](./competition-guide.md) | 嘉立创 EDA AI 生态热身赛关键节点、提交交付清单与官方技术资源链接 |
 | [hardware-bringup.md](./hardware-bringup.md) | 自举硬件 `OmniProbe-AI` 多功能调试开发板选型基线、引脚规划、分阶段点亮与故障跳线指南 |
