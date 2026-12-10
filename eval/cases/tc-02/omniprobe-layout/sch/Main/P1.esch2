@@ -1,0 +1,55 @@
+{"type": "DOCHEAD", "id": "page"}||{"docType": "SCH_PAGE", "uuid": "page"}|
+{"type": "COMPONENT", "id": "U1"}||{"x": 0, "y": 0}|
+{"type": "ATTR", "id": "U1Designator"}||{"parentId": "U1", "key": "Designator", "value": "U1"}|
+{"type": "ATTR", "id": "U1Manufacturer Part"}||{"parentId": "U1", "key": "Manufacturer Part", "value": "ESP32-S3-WROOM-1-N16R8"}|
+{"type": "ATTR", "id": "U1Supplier Footprint"}||{"parentId": "U1", "key": "Supplier Footprint", "value": "ESP32-S3-WROOM-1-N16R8"}|
+{"type": "ATTR", "id": "U1Symbol"}||{"parentId": "U1", "key": "Symbol", "value": "U1-symbol"}|
+{"type": "NETLABEL", "id": "U1net0"}||{"x": 0, "y": 0, "netName": "USB_DP"}|
+{"type": "NETLABEL", "id": "U1net1"}||{"x": 0, "y": 30, "netName": "USB_DM"}|
+{"type": "COMPONENT", "id": "J1"}||{"x": 200, "y": 0}|
+{"type": "ATTR", "id": "J1Designator"}||{"parentId": "J1", "key": "Designator", "value": "J1"}|
+{"type": "ATTR", "id": "J1Manufacturer Part"}||{"parentId": "J1", "key": "Manufacturer Part", "value": "USB-TYPE-C"}|
+{"type": "ATTR", "id": "J1Supplier Footprint"}||{"parentId": "J1", "key": "Supplier Footprint", "value": "USB-TYPE-C"}|
+{"type": "ATTR", "id": "J1Symbol"}||{"parentId": "J1", "key": "Symbol", "value": "J1-symbol"}|
+{"type": "NETLABEL", "id": "J1net0"}||{"x": 200, "y": 0, "netName": "USB_DP"}|
+{"type": "NETLABEL", "id": "J1net1"}||{"x": 200, "y": 30, "netName": "USB_DM"}|
+{"type": "COMPONENT", "id": "DS1"}||{"x": 400, "y": 0}|
+{"type": "ATTR", "id": "DS1Designator"}||{"parentId": "DS1", "key": "Designator", "value": "DS1"}|
+{"type": "ATTR", "id": "DS1Manufacturer Part"}||{"parentId": "DS1", "key": "Manufacturer Part", "value": "ST7789 2.0\" 240x320 IPS"}|
+{"type": "ATTR", "id": "DS1Supplier Footprint"}||{"parentId": "DS1", "key": "Supplier Footprint", "value": "ST7789 2.0\" 240x320 IPS"}|
+{"type": "ATTR", "id": "DS1Symbol"}||{"parentId": "DS1", "key": "Symbol", "value": "DS1-symbol"}|
+{"type": "COMPONENT", "id": "J2"}||{"x": 600, "y": 0}|
+{"type": "ATTR", "id": "J2Designator"}||{"parentId": "J2", "key": "Designator", "value": "J2"}|
+{"type": "ATTR", "id": "J2Manufacturer Part"}||{"parentId": "J2", "key": "Manufacturer Part", "value": "2x10 Pin Header"}|
+{"type": "ATTR", "id": "J2Supplier Footprint"}||{"parentId": "J2", "key": "Supplier Footprint", "value": "2x10 Pin Header"}|
+{"type": "ATTR", "id": "J2Symbol"}||{"parentId": "J2", "key": "Symbol", "value": "J2-symbol"}|
+{"type": "COMPONENT", "id": "H1"}||{"x": 800, "y": 0}|
+{"type": "ATTR", "id": "H1Designator"}||{"parentId": "H1", "key": "Designator", "value": "H1"}|
+{"type": "ATTR", "id": "H1Manufacturer Part"}||{"parentId": "H1", "key": "Manufacturer Part", "value": "M3 Mounting Hole"}|
+{"type": "ATTR", "id": "H1Supplier Footprint"}||{"parentId": "H1", "key": "Supplier Footprint", "value": "M3 Mounting Hole"}|
+{"type": "ATTR", "id": "H1Symbol"}||{"parentId": "H1", "key": "Symbol", "value": "H1-symbol"}|
+{"type": "COMPONENT", "id": "H2"}||{"x": 1000, "y": 0}|
+{"type": "ATTR", "id": "H2Designator"}||{"parentId": "H2", "key": "Designator", "value": "H2"}|
+{"type": "ATTR", "id": "H2Manufacturer Part"}||{"parentId": "H2", "key": "Manufacturer Part", "value": "M3 Mounting Hole"}|
+{"type": "ATTR", "id": "H2Supplier Footprint"}||{"parentId": "H2", "key": "Supplier Footprint", "value": "M3 Mounting Hole"}|
+{"type": "ATTR", "id": "H2Symbol"}||{"parentId": "H2", "key": "Symbol", "value": "H2-symbol"}|
+{"type": "COMPONENT", "id": "H3"}||{"x": 1200, "y": 0}|
+{"type": "ATTR", "id": "H3Designator"}||{"parentId": "H3", "key": "Designator", "value": "H3"}|
+{"type": "ATTR", "id": "H3Manufacturer Part"}||{"parentId": "H3", "key": "Manufacturer Part", "value": "M3 Mounting Hole"}|
+{"type": "ATTR", "id": "H3Supplier Footprint"}||{"parentId": "H3", "key": "Supplier Footprint", "value": "M3 Mounting Hole"}|
+{"type": "ATTR", "id": "H3Symbol"}||{"parentId": "H3", "key": "Symbol", "value": "H3-symbol"}|
+{"type": "COMPONENT", "id": "H4"}||{"x": 1400, "y": 0}|
+{"type": "ATTR", "id": "H4Designator"}||{"parentId": "H4", "key": "Designator", "value": "H4"}|
+{"type": "ATTR", "id": "H4Manufacturer Part"}||{"parentId": "H4", "key": "Manufacturer Part", "value": "M3 Mounting Hole"}|
+{"type": "ATTR", "id": "H4Supplier Footprint"}||{"parentId": "H4", "key": "Supplier Footprint", "value": "M3 Mounting Hole"}|
+{"type": "ATTR", "id": "H4Symbol"}||{"parentId": "H4", "key": "Symbol", "value": "H4-symbol"}|
+{"type": "DOCHEAD", "id": "U1-symbol"}||{"docType": "SYMBOL", "uuid": "U1-symbol"}|
+{"type": "PIN", "id": "U1pin0"}||{"x": 0, "y": 0, "number": "1"}|
+{"type": "ATTR", "id": "U1pinname0"}||{"parentId": "U1pin0", "key": "Pin Name", "value": "USB_DP"}|
+{"type": "PIN", "id": "U1pin1"}||{"x": 0, "y": 30, "number": "2"}|
+{"type": "ATTR", "id": "U1pinname1"}||{"parentId": "U1pin1", "key": "Pin Name", "value": "USB_DM"}|
+{"type": "DOCHEAD", "id": "J1-symbol"}||{"docType": "SYMBOL", "uuid": "J1-symbol"}|
+{"type": "PIN", "id": "J1pin0"}||{"x": 0, "y": 0, "number": "1"}|
+{"type": "ATTR", "id": "J1pinname0"}||{"parentId": "J1pin0", "key": "Pin Name", "value": "USB_DP"}|
+{"type": "PIN", "id": "J1pin1"}||{"x": 0, "y": 30, "number": "2"}|
+{"type": "ATTR", "id": "J1pinname1"}||{"parentId": "J1pin1", "key": "Pin Name", "value": "USB_DM"}|

@@ -6,3 +6,6 @@ export * from './enclosure/scad-generator.js'
 export * from './enclosure/render-prompt.js'
 export { registerEnclosureTools } from './tools/enclosure-tools.js'
 export { registerHilTools } from './tools/hil-tools.js'
+
+export * from './layout/layout-manager.js'
+export { registerLayoutTools } from './tools/layout-tools.js'

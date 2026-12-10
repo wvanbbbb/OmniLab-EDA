@@ -15,7 +15,8 @@ async function main() {
     else if (args[i] === '--keep-temp') keepTemp = true
     else throw new Error('Unknown argument: ' + args[i])
   }
-  if (caseId !== 'tc-04') throw new Error('Case ' + (caseId ?? '(missing)') + ' is unknown or not yet implemented; available: tc-04')
+  if (caseId === 'tc-02') return runTc02({ json, keepTemp })
+  if (caseId !== 'tc-04') throw new Error('Case ' + (caseId ?? '(missing)') + ' is unknown or not yet implemented; available: tc-02, tc-04')
   if (backend === 'physical') throw new Error('Physical HIL requires a connected board / workbench physical session; use --backend virtual')
   const { createEdaBridge, inspectCliInstallation, applySourceEco, auditCircuit, parseRecordStream } = await import('../../packages/eda-bridge/dist/index.js')
   const { runVirtualHilDiag, diagnoseBoardFaults } = await import('../../packages/hil-core/dist/index.js')
@@ -61,6 +62,34 @@ async function main() {
     const result = { case: 'tc-04', status: 'PASS', backend: 'virtual', ercMode, liveErcVerified, ...(!liveErcVerified ? { liveErcNote } : {}), beforePassed: diagBefore.passed, afterPassed: diagAfter.passed, criticalAfter: auditAfter.summary.critical, txId: applied.txId, ecoReportMarkdown: applied.ecoReportMarkdown, ...(keepTemp ? { tempDirectory: temp } : {}) }
     console.log(json ? JSON.stringify(result, null, 2) : '# TC-04 PASS\n\n| Backend | Before | After | ERC mode |\n| --- | --- | --- | --- |\n| virtual | FAIL | PASS | ' + ercMode + ' |\n\n' + (result.liveErcNote ?? 'Live ERC verified') + (keepTemp ? '\nTemp: ' + temp : ''))
   } finally { if (!keepTemp) await rm(temp, { recursive: true, force: true }) }
+}
+async function runTc02({ json, keepTemp }) {
+ const { createEdaBridge }=await import('../../packages/eda-bridge/dist/index.js')
+ const { readLayoutConstraints, writeLayoutRules, extractEnclosurePlan, writeEnclosureArtifacts, verifyScadCutoutAlignment, buildEnclosureRenderPrompt }=await import('../../packages/mcp-hub/dist/index.js')
+ const temp=await mkdtemp(join(tmpdir(),'omnilab-tc02-'))
+ try {
+  const project=join(temp,'project')
+  await cp(fileURLToPath(new URL('./tc-02/omniprobe-layout',import.meta.url)),project,{recursive:true})
+  const file=join(project,'omniprobe-layout.eprj3'),bridge=createEdaBridge({snapshotRoot:join(temp,'snapshots')})
+  const before=await readLayoutConstraints(file,bridge)
+  for(const [actual,expected] of [[before.board.widthMm,80],[before.board.heightMm,50],[before.boardOriginMm.x,10],[before.boardOriginMm.y,20]])assert(Math.abs(actual-expected)<0.01)
+  const rules=[{id:'power',kind:'power_width',netOrBus:'3V3/5V',minWidthMm:0.5},{id:'usb',kind:'diff_pair',netOrBus:'USB',targetImpedanceOhm:90}]
+  const preview=await writeLayoutRules(file,rules,bridge)
+  assert.equal(preview.dryRun,true);assert.equal((await readLayoutConstraints(file,bridge)).existingRules.length,0)
+  const applied=await writeLayoutRules(file,rules,bridge,{dryRun:false,snapshotRoot:join(temp,'snapshots')})
+  assert(applied.txId);assert.deepEqual((await readLayoutConstraints(file,bridge)).existingRules,rules)
+  const hcg=await bridge.parseProject(file),plan=extractEnclosurePlan(hcg)
+  assert.equal(plan.mountingHoles.length,4)
+  const artifacts=await writeEnclosureArtifacts(plan,join(temp,'enclosure'))
+  const checks=verifyScadCutoutAlignment(plan,await readFile(artifacts.scadPath,'utf8'))
+  assert.equal(checks.length,3)
+  for(const ref of ['J1','DS1','J2'])assert(checks.some(c=>c.refDes===ref&&c.deviationMm<0.2&&c.passed))
+  assert.equal(artifacts.tolerancePassed,true)
+  const prompt=buildEnclosureRenderPrompt(hcg,plan).prompt
+  for(const text of ['J1','DS1','J2','80 x 50'])assert(prompt.includes(text))
+  const result={case:'tc-02',status:'PASS',drcMode:applied.drcMode,liveDrcVerified:false,alignmentChecks:checks,mountingHoles:plan.mountingHoles.length,stlStatus:artifacts.stlStatus,...(keepTemp?{tempDirectory:temp}:{})}
+  console.log(json?JSON.stringify(result,null,2):'# TC-02 PASS\n\nDRC: not-requested; emitted SCAD independently verified.'+(keepTemp?'\nTemp: '+temp:''))
+ }finally{if(!keepTemp)await rm(temp,{recursive:true,force:true})}
 }
 main().catch(error => {
   if (process.argv.includes('--json')) console.log(JSON.stringify({ status: 'FAIL', message: error.message }))

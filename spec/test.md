@@ -106,3 +106,8 @@ The fixture is a record-stream diagnostic-core schematic under tc-04/omniprobe-f
 ### WO-03 router acceptance
 
 Validate all six stage routes and environment-variable-only credentials. Inject HTTP responses for all four protocols, verify Gemini header authentication, and redact traces/reports. Exercise real in-memory MCP TC-04 diagnosis, dry-run, transactional source ECO and virtual recheck on a temporary project. Benchmark PASS requires critical=0 and auto Virtual HIL PASS; offline structural runs explicitly report liveErcVerified:false. Missing credentials are skipped and vendor counts are deduplicated.
+
+
+### WO-04 (T2.2 / T2.3 / TC-02)
+
+TC-02 uses tc-02/omniprobe-layout with 80 x 50 mm board at (10,20), three openings and four mounting holes. Assert dry-run no write, transactional persistence/rollback, external timeout fallback, rotated/bottom cutouts, footprint dimensions, SCAD tamper/missing detection and empty-STL failure. Default TC-02 reports drcMode:not-requested and does not assert live DRC.

@@ -232,3 +232,8 @@ HIL diagnostic and event types are exported by hil-core; every virtual report an
 ### WO-03 provider and benchmark runtime contracts
 
 `apiKeyEnv` is an uppercase environment variable identifier, never a credential. Four adapters normalize text, tool calls, exact returned model versions and usage; Gemini authentication uses only the x-goog-api-key header. Stage routes can select an external Streamable HTTP MCP endpoint; otherwise the runner owns and closes an in-memory MCP client/server pair. Caller-supplied clients remain caller-owned. maxSteps is a positive integer (default 8). Every persisted trace event and report passes secret redaction, including failure traces. Benchmarks require an explicitly configured environment key, including local examples; absent keys produce skipped / Missing env <name>. Direct local adapter calls may remain keyless. Vendor status lists deduplicate names within each status; a vendor with mixed outcomes may appear in multiple lists, and passed vendor count counts that vendor once.
+
+
+### WO-04 (T2.2 / T2.3 / TC-02)
+
+layout_read_constraints and layout_write_rules accept optional externalMcpUrl/timeoutMs. Rules persist in pcb/omnilab-layout-rules.json (not native PCB routing); dryRun defaults true, runDrc defaults false. Local writes snapshot under the project lock and rollback on failure. drcMode is not-requested or live-cli. Enclosure coordinates are board-local; alignment checks independently parse emitted numeric translate/cube blocks, missing blocks fail with infinite deviation. STL generated requires a non-empty regular output file.

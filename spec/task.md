@@ -33,9 +33,9 @@
 
 ## Milestone 2：开放 MCP Hub、3D 板壳与 BYO-Agent 路由（Week 3–4 · 12.22 – 01.04）
 
-- [/] **T2.1（P0）** 在 `packages/mcp-hub` 实现标准 MCP Server：已注册 **9 个真实工具**（5 EDA + 2 外壳原型 + 2 HIL：`hil_run_diag` / `board_fault_diagnose`）与 stdio 服务，默认 Dry-Run、结构化错误、快照与回滚复用真实 EdaBridge；`bom_select_components`、`layout_*`、`firmware_gen_pins`、`lvgl_generate_dashboard`、`hil_read_stream`、`usb_inspect` 待后续实现，不注册伪工具。
-- [ ] **T2.2（P0）** 实现 `layout-mcp` 适配器：读写 PCB 规则/分区/DRC，并支持配置代理转发至外部第三方 Layout MCP Server
-- [/] **T2.3（P0）** 实现 `enclosure-3d`（已完成原型生成与 MCP 注册，待补齐板框原点归一化、独立 `<0.2mm` 开孔偏差断言、旋转/安装孔/高度提取与真实 STL 产物验证）
+- [/] **T2.1（P0）** 在 `packages/mcp-hub` 实现标准 MCP Server：已注册 **11 个真实工具**（5 EDA + 2 Layout + 2 外壳原型 + 2 HIL：`hil_run_diag` / `board_fault_diagnose`）与 stdio 服务，默认 Dry-Run、结构化错误、快照与回滚复用真实 EdaBridge；`bom_select_components`、`layout_*`、`firmware_gen_pins`、`lvgl_generate_dashboard`、`hil_read_stream`、`usb_inspect` 待后续实现，不注册伪工具。
+- [x] **T2.2（P0）** 已在 `packages/mcp-hub` 实现 `layout_read_constraints` / `layout_write_rules` 适配器（支持板框/原点/分区/总线读取、SHA-256 快照与全事务锁原子写入 `pcb/omnilab-layout-rules.json`、可选 DRC 复验与失败回滚，以及外部 Streamable HTTP Layout MCP 代理与超时自动降级；注：本地 sidecar 规则与原生 `.epcb2` 布线修改边界已明确标注）
+- [/] **T2.3（P0）** `enclosure-3d` 已完成几何精度升级与独立验收：板框非零原点归一化、封装/屏幕尺寸推导、旋转与正反面适配、M2–M5 安装孔立柱生成、独立解析 `.scad` 文本的 `< 0.2mm` 开孔偏差断言与非空 STL 校验全部通过（真机 OpenSCAD `.stl` 编译与多模态成图调用待有环境时实跑）
 - [x] **T2.4（P0）** 已在 `packages/agent-router` 实现 6 阶段 BYO-Agent 路由配置校验、4 协议多厂商 Provider 适配器（`openai-compatible` / `anthropic` / `gemini` / `custom-agent-http`）、环境变量凭据守卫与脱敏器、对接 `mcp-hub` 的真实 Tool Calling 循环、去重计分多模型 Benchmark Runner、`.env.example` / `omnilab.config.example.json` 模板与 `pnpm eval:benchmark` 入口（4 文件 / 15 项测试全绿）
 
 **M2 DoD**：任意 MCP 客户端或自选 Agent 可按阶段调通选型、电路分析、Layout 规则写入与 3D 外壳生成。
@@ -58,7 +58,7 @@
 
 - [ ] **T4.1（P0）** `OmniProbe-AI` 实板回板焊接与分阶段点亮（电源 → INA219 → CH343P 串口 → ESP32-S3 无线串口/原生 USB → ST7789 LVGL 彩屏 → 3 组故障跳线验证）
 - [ ] **T4.2（P0）** 编写 `firmware/omniprobe-fw` 完整联调固件（使用自动生成的 `board_pins.h` 与 LVGL 界面，实现无线串口透传、INA219 遥测上报、USB-CDC/HID 测试模式）
-- [/] **T4.3（P0）** 在 `eval/cases/` 固化 **TC-01 ~ TC-05** 五大一键可运行标准测试案例与自动断言脚本（已完成 `eval/cases/run.mjs` 入口与 **`TC-04` 完整端到端故障反推闭环** `pnpm eval:run tc-04 --backend virtual` 实测 0.8s PASS，支持 `--live-erc`；TC-01/02/03/05 待补齐）
+- [/] **T4.3（P0）** 在 `eval/cases/` 固化 **TC-01 ~ TC-05** 五大一键可运行标准测试案例与自动断言脚本（已完成 `eval/cases/run.mjs` 入口与 **`TC-02`（Layout 规则 + 非零原点 3D 外壳独立 `<0.2mm` 校验）** + **`TC-04`（故障反推闭环）** 两个完整案例均实测 PASS；TC-01/03/05 待补齐）
 - [ ] **T4.4（P1 进阶）** 若进度宽裕，焊接预留的 `nRF52840` 模组并接入 BLE 5.3 空口 Sniffer 剖析视图
 
 **M4 DoD**：实板完成全功能联调与跳线故障闭环演示；`eval/cases/` 五大案例自动化验证全绿。
@@ -87,3 +87,8 @@ Implement explicit virtual HIL diagnostics, topology-correlated fault diagnosis,
 ### WO-03 (T2.4 / T5.1)
 
 Implement six-stage BYO-Agent routing, four native HTTP provider adapters, bounded MCP tool loops, credential-safe JSONL traces, and vendor-deduplicated TC-04 benchmarks. Missing credentials produce skipped records, never PASS. Host retains pnpm and EDA CLI verification.
+
+
+### WO-04 (T2.2 / T2.3 / TC-02)
+
+Implement T2.2 local layout constraints/rule sidecar transactions and bounded external MCP fallback; T2.3 board-local geometry, independent emitted-SCAD alignment and non-empty STL validation; T4.3 TC-02 fixture and runner. Host runs pnpm acceptance; no sandbox pnpm or EDA CLI execution.

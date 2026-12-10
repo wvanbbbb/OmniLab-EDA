@@ -1,0 +1,20 @@
+{"type": "DOCHEAD", "id": "pcb"}||{"docType": "PCB", "uuid": "pcb"}|
+{"type": "BOARD", "id": "board"}||{"path": [[393.7007874015748, 787.4015748031496, "L", 3543.3070866141734, 787.4015748031496, 3543.3070866141734, 2755.9055118110236, 393.7007874015748, 2755.9055118110236]]}|
+{"type": "LAYER", "id": "[\"LAYER\", 1]"}||{"layerType": "TOP", "use": true}|
+{"type": "LAYER", "id": "[\"LAYER\", 2]"}||{"layerType": "BOTTOM", "use": true}|
+{"type": "COMPONENT", "id": "U1"}||{"x": 1377.9527559055118, "y": 1771.6535433070867, "angle": 0, "layerId": 1}|
+{"type": "ATTR", "id": "U1ref"}||{"parentId": "U1", "key": "Designator", "value": "U1"}|
+{"type": "COMPONENT", "id": "J1"}||{"x": 393.7007874015748, "y": 1771.6535433070867, "angle": 0, "layerId": 1}|
+{"type": "ATTR", "id": "J1ref"}||{"parentId": "J1", "key": "Designator", "value": "J1"}|
+{"type": "COMPONENT", "id": "DS1"}||{"x": 2283.464566929134, "y": 1771.6535433070867, "angle": 0, "layerId": 1}|
+{"type": "ATTR", "id": "DS1ref"}||{"parentId": "DS1", "key": "Designator", "value": "DS1"}|
+{"type": "COMPONENT", "id": "J2"}||{"x": 1968.5039370078741, "y": 2677.165354330709, "angle": 0, "layerId": 1}|
+{"type": "ATTR", "id": "J2ref"}||{"parentId": "J2", "key": "Designator", "value": "J2"}|
+{"type": "COMPONENT", "id": "H1"}||{"x": 551.1811023622048, "y": 944.8818897637796, "angle": 0, "layerId": 1}|
+{"type": "ATTR", "id": "H1ref"}||{"parentId": "H1", "key": "Designator", "value": "H1"}|
+{"type": "COMPONENT", "id": "H2"}||{"x": 3385.8267716535433, "y": 944.8818897637796, "angle": 0, "layerId": 1}|
+{"type": "ATTR", "id": "H2ref"}||{"parentId": "H2", "key": "Designator", "value": "H2"}|
+{"type": "COMPONENT", "id": "H3"}||{"x": 551.1811023622048, "y": 2598.4251968503936, "angle": 0, "layerId": 1}|
+{"type": "ATTR", "id": "H3ref"}||{"parentId": "H3", "key": "Designator", "value": "H3"}|
+{"type": "COMPONENT", "id": "H4"}||{"x": 3385.8267716535433, "y": 2598.4251968503936, "angle": 0, "layerId": 1}|
+{"type": "ATTR", "id": "H4ref"}||{"parentId": "H4", "key": "Designator", "value": "H4"}|

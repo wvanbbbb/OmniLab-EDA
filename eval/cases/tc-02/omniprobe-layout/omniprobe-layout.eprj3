@@ -1,0 +1,21 @@
+{
+  "name": "OmniProbe Layout",
+  "profile": {
+    "schematics": {
+      "main": {
+        "name": "Main"
+      }
+    },
+    "sheets": {
+      "p1": {
+        "schematic_uuid": "main",
+        "title": "P1"
+      }
+    },
+    "pcbs": {
+      "main": {
+        "title": "Main"
+      }
+    }
+  }
+}
