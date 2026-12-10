@@ -1,0 +1,88 @@
+{
+  "providers": [
+    {
+      "id": "deepseek",
+      "vendor": "DeepSeek",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://api.deepseek.com/v1",
+      "model": "deepseek-chat",
+      "apiKeyEnv": "DEEPSEEK_API_KEY"
+    },
+    {
+      "id": "openai",
+      "vendor": "OpenAI",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://api.openai.com/v1",
+      "model": "gpt-4.1",
+      "apiKeyEnv": "OPENAI_API_KEY"
+    },
+    {
+      "id": "anthropic",
+      "vendor": "Anthropic",
+      "protocol": "anthropic",
+      "baseUrl": "https://api.anthropic.com/v1",
+      "model": "claude-sonnet-4-20250514",
+      "apiKeyEnv": "ANTHROPIC_API_KEY"
+    },
+    {
+      "id": "gemini",
+      "vendor": "Google Gemini",
+      "protocol": "gemini",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "model": "gemini-2.5-pro",
+      "apiKeyEnv": "GEMINI_API_KEY"
+    },
+    {
+      "id": "qwen",
+      "vendor": "Alibaba Qwen",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen-plus",
+      "apiKeyEnv": "DASHSCOPE_API_KEY"
+    },
+    {
+      "id": "glm",
+      "vendor": "Zhipu GLM",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "model": "glm-4-plus",
+      "apiKeyEnv": "ZHIPU_API_KEY"
+    },
+    {
+      "id": "kimi",
+      "vendor": "Moonshot Kimi",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://api.moonshot.cn/v1",
+      "model": "moonshot-v1-32k",
+      "apiKeyEnv": "MOONSHOT_API_KEY"
+    },
+    {
+      "id": "ollama",
+      "vendor": "Ollama",
+      "protocol": "openai-compatible",
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "model": "qwen2.5:7b",
+      "apiKeyEnv": "OLLAMA_API_KEY"
+    }
+  ],
+  "stageRouting": {
+    "component-select": {
+      "providerId": "qwen"
+    },
+    "schematic-audit": {
+      "providerId": "anthropic"
+    },
+    "layout-mcp": {
+      "providerId": "openai"
+    },
+    "enclosure-3d": {
+      "providerId": "gemini"
+    },
+    "firmware-lvgl": {
+      "providerId": "deepseek"
+    },
+    "hil-debug-eco": {
+      "providerId": "kimi"
+    }
+  }
+}

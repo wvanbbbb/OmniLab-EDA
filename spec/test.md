@@ -102,3 +102,7 @@
 ### WO-02 TC-04 structural fallback
 
 The fixture is a record-stream diagnostic-core schematic under tc-04/omniprobe-faulty. An isolated single-endpoint resistor stub mentioning SDA/SCL is not an active I2C bus. Expect exactly four critical findings before ECO and no findings after rewiring. When desktop doctor is disconnected or version-mismatched, use the real source editor within the snapshot transaction with runErc:false; report ercMode:offline-structural and liveErcVerified:false. Structural PASS does not assert live ERC=0.
+
+### WO-03 router acceptance
+
+Validate all six stage routes and environment-variable-only credentials. Inject HTTP responses for all four protocols, verify Gemini header authentication, and redact traces/reports. Exercise real in-memory MCP TC-04 diagnosis, dry-run, transactional source ECO and virtual recheck on a temporary project. Benchmark PASS requires critical=0 and auto Virtual HIL PASS; offline structural runs explicitly report liveErcVerified:false. Missing credentials are skipped and vendor counts are deduplicated.

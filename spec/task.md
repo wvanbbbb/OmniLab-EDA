@@ -23,7 +23,7 @@
 
 - [x] **T1.1（P0）** 在 `packages/eda-bridge` 实现 `.eprj3` 真实解析器（`record-stream.ts` + `eprj3-parser.ts`），输出符合 `spec/api.md` 的 `HardwareContextGraph`（已通过 F-555 真样本 25 器件 / 18 网络与黄金 PADS 网表 100% 交叉断言，无 PCB 数据也可仅凭原理图几何重建全量网表，并支持 `BOARD` mil 路径板框提取）
 - [x] **T1.2（P0）** 实现 `sliceSubgraph` 子图切片器（按电源/UART/I2C/SPI/USB/屏幕切片控制上下文体积）
-- [x] **T1.3（P0）** 原子事务与 CLI 适配已完成：`createSnapshot` / `rollbackSnapshot`（SHA-256 校验、Windows 文件锁重试）、`CliRunner`（`doctor` / `validateSourceFile` / `runErc` / `runDrc`）、真实 `.eprj3` 源文件 ECO 编辑器（`update_param`、`add_annotation`；`swap_net` / `add_component` / `set_pcb_rule` 明确报 `UNSUPPORTED_OP`），以及“快照 → 修改 → `format validate`（仅错误阻断）→ ERC → 失败整体回滚”闭环，默认 dryRun。真机验证（JLCEDA Pro 4.1.126，F-555 副本）：ERC 得到 0 错误 / 1 警告（`ATTRMATCHCODE` C4、C5、R6），与黄金报告一致；R1 5.1kΩ → 12k 写回成功；ERC/DRC 前先打开文档，检查会话以 `--destroy` 关闭，无会话残留。`swap_net` 等待后续。
+- [x] **T1.3（P0）** 原子事务与 CLI 适配已完成：`createSnapshot` / `rollbackSnapshot`（SHA-256 校验、Windows 文件锁重试、全事务互斥锁 `withProjectTransactionLock`）、`CliRunner`（零拉起安装版本前哨 `inspectCliInstallation >= 4.1.118` / `doctor` / `validateSourceFile` / `runErc` / `runDrc`，兼容扁平 ERC 与真实嵌套 PCB DRC 树）、真实 `.eprj3` 源文件 ECO 编辑器（`planSourceEco` 先规划后写回，支持 `update_param`、`add_annotation` 与孤立网络标签 `swap_net`；`add_component` / `set_pcb_rule` 明确报 `UNSUPPORTED_OP`），以及“快照 → 修改 → `format validate` → ERC → 失败整体回滚”闭环，默认 `dryRun: true` 先执行真实预检。真机验证（JLCEDA Pro 4.1.126，F-555 副本）ERC 0 错 1 警、R1 改写成功、无会话残留；单测已覆盖 UART `swap_net` 闭环与 71 条真实 PCB DRC 树解析。
 - [x] **T1.4（P0）** 实现 6 条确定性语义级电路审查规则集（`UART_TX_RX_NOT_CROSSED`、`I2C_MISSING_PULLUP`、`CROSS_VOLTAGE_DOMAIN`、`MISSING_DECOUPLING_CAP`、`USB_MISSING_ESD`、`ESP32S3_OCTAL_PSRAM_CONFLICT`，14 项正反例单测全绿）
 - [ ] **T1.5（P0）** 使用本工具链与嘉立创 EDA 设计 **`OmniProbe-AI` v1 原理图与 PCB**（ESP32-S3 + CH343P + ST7789 + INA219 + 3 组故障跳线 + 预留 nRF52840 模组位），完成 ERC=0 / DRC=0 并**于 12 月底前发嘉立创打样/SMT**
 
@@ -33,10 +33,10 @@
 
 ## Milestone 2：开放 MCP Hub、3D 板壳与 BYO-Agent 路由（Week 3–4 · 12.22 – 01.04）
 
-- [/] **T2.1（P0）** 在 `packages/mcp-hub` 实现标准 MCP Server：已实现 5 个真实 EDA 工具（`eda_doctor`、`eda_inspect_project`、`eda_circuit_audit`、`eda_apply_eco`、`eda_rollback`）与 stdio 服务，默认 Dry-Run、结构化错误、快照与回滚复用真实 EdaBridge；模块化 `registerEdaTools` 为 T2.2/T2.3/M3 域工具插件接入做好准备。`bom_select_components`、`layout_*`、`enclosure_*`、`firmware_gen_pins`、`hil_*`、`board_fault_diagnose` 待后续实现，不注册伪工具。
+- [/] **T2.1（P0）** 在 `packages/mcp-hub` 实现标准 MCP Server：已注册 **9 个真实工具**（5 EDA + 2 外壳原型 + 2 HIL：`hil_run_diag` / `board_fault_diagnose`）与 stdio 服务，默认 Dry-Run、结构化错误、快照与回滚复用真实 EdaBridge；`bom_select_components`、`layout_*`、`firmware_gen_pins`、`lvgl_generate_dashboard`、`hil_read_stream`、`usb_inspect` 待后续实现，不注册伪工具。
 - [ ] **T2.2（P0）** 实现 `layout-mcp` 适配器：读写 PCB 规则/分区/DRC，并支持配置代理转发至外部第三方 Layout MCP Server
-- [ ] **T2.3（P0）** 实现 `enclosure-3d`：从 `.eprj3` 提取板框、Type-C、ST7789 屏幕窗口与排针 3D 坐标，生成精确参数化 `.scad`（及 `.stl` 导出与开孔偏差 `<0.2mm` 自动断言）+ 多模态产品外观效果图提示词/调用管线
-- [ ] **T2.4（P0）** 在 `packages/agent-router` 实现 6 阶段 BYO-Agent 路由配置、多厂商 OpenAI-Compatible Provider 抽象层与安全环境变量加载
+- [/] **T2.3（P0）** 实现 `enclosure-3d`（已完成原型生成与 MCP 注册，待补齐板框原点归一化、独立 `<0.2mm` 开孔偏差断言、旋转/安装孔/高度提取与真实 STL 产物验证）
+- [x] **T2.4（P0）** 已在 `packages/agent-router` 实现 6 阶段 BYO-Agent 路由配置校验、4 协议多厂商 Provider 适配器（`openai-compatible` / `anthropic` / `gemini` / `custom-agent-http`）、环境变量凭据守卫与脱敏器、对接 `mcp-hub` 的真实 Tool Calling 循环、去重计分多模型 Benchmark Runner、`.env.example` / `omnilab.config.example.json` 模板与 `pnpm eval:benchmark` 入口（4 文件 / 15 项测试全绿）
 
 **M2 DoD**：任意 MCP 客户端或自选 Agent 可按阶段调通选型、电路分析、Layout 规则写入与 3D 外壳生成。
 
@@ -45,7 +45,7 @@
 ## Milestone 3：HIL 内核抽离、软件 USB 强化与 LVGL/固件闭环（Week 4–5 · 12.29 – 01.11）
 
 - [ ] **T3.1（P0）** 从 `workbench` 渐进抽离可复用的串口/网络/协议剖析逻辑至 `packages/hil-core`，并保证 `workbench` 原有测试 100% 通过
-- [ ] **T3.2（P0）** 在 `packages/hil-core` 实现 **Virtual HIL 虚拟故障仿真桩**（覆盖 `uart_tx_rx_swapped`、`i2c_missing_pullup`、`power_rail_droop`、`baud_mismatch_garbage` 四类故障，显式标记 `backend: 'virtual'`）
+- [x] **T3.2（P0）** 已在 `packages/hil-core` 实现 **Virtual HIL 虚拟故障仿真桩**（覆盖 `uart_tx_rx_swapped`、`i2c_missing_pullup`、`power_rail_droop`、`baud_mismatch_garbage` 四类故障与 `auto` / `healthy` 模式，全部显式标记 `backend: 'virtual'`）及 `diagnoseBoardFaults` HCG 根因诊断器（16 项单测全绿）
 - [ ] **T3.3（P0）** 专项优化 `workbench` 软件侧 USB 模块：修复配置/端点与轮询问题、规范感知的 `bMaxPower`/端点核查、USB-CDC/Bulk 帧剖析、以及经显式会话授权的 `usb_inspect` / `usb_capture_read` 工具
 - [ ] **T3.4（P0）** 抽离/增强 `packages/lvgl-studio` 与 `firmware_gen_pins`：从 `OmniProbe-AI` `.eprj3` 自动生成 `board_pins.h` 与 ST7789 彩屏 LVGL 仪表盘代码，经真 LVGL 无头模拟器输出 PNG 快照
 - [/] **T3.5（P0）** 在 `packages/workbench` 中新增 EDA 拓扑查看、语义电路审查、3D 板壳预览与故障反推 ECO 面板（已完成工业级 Studio Shell + 接入 `@omnilab-eda/eda-bridge`：`/eda/api/doctor`、`/eda/api/inspect`、`/eda/api/audit`、`eda_inspect_project` / `eda_circuit_audit` 工具与 `EdaPanel` 实时 `.eprj3` 网表/子图/BOM/6 规则审查；待接入 3D 板壳预览与故障反推 ECO）
@@ -58,7 +58,7 @@
 
 - [ ] **T4.1（P0）** `OmniProbe-AI` 实板回板焊接与分阶段点亮（电源 → INA219 → CH343P 串口 → ESP32-S3 无线串口/原生 USB → ST7789 LVGL 彩屏 → 3 组故障跳线验证）
 - [ ] **T4.2（P0）** 编写 `firmware/omniprobe-fw` 完整联调固件（使用自动生成的 `board_pins.h` 与 LVGL 界面，实现无线串口透传、INA219 遥测上报、USB-CDC/HID 测试模式）
-- [ ] **T4.3（P0）** 在 `eval/cases/` 固化 **TC-01 ~ TC-05** 五大一键可运行标准测试案例与自动断言脚本
+- [/] **T4.3（P0）** 在 `eval/cases/` 固化 **TC-01 ~ TC-05** 五大一键可运行标准测试案例与自动断言脚本（已完成 `eval/cases/run.mjs` 入口与 **`TC-04` 完整端到端故障反推闭环** `pnpm eval:run tc-04 --backend virtual` 实测 0.8s PASS，支持 `--live-erc`；TC-01/02/03/05 待补齐）
 - [ ] **T4.4（P1 进阶）** 若进度宽裕，焊接预留的 `nRF52840` 模组并接入 BLE 5.3 空口 Sniffer 剖析视图
 
 **M4 DoD**：实板完成全功能联调与跳线故障闭环演示；`eval/cases/` 五大案例自动化验证全绿。
@@ -83,3 +83,7 @@
 ### WO-02 (T3.2 / T2.1 / T4.3)
 
 Implement explicit virtual HIL diagnostics, topology-correlated fault diagnosis, two HIL MCP tools, and TC-04 source ECO closure. DoD: four fault scenarios, topology-derived executable UART and spare I2C pull-up rewiring, snapshot/dry-run verification, and honest offline structural reporting without fabricated ERC. Host runs the workspace acceptance commands; sandbox must not execute pnpm or the EDA CLI.
+
+### WO-03 (T2.4 / T5.1)
+
+Implement six-stage BYO-Agent routing, four native HTTP provider adapters, bounded MCP tool loops, credential-safe JSONL traces, and vendor-deduplicated TC-04 benchmarks. Missing credentials produce skipped records, never PASS. Host retains pnpm and EDA CLI verification.

@@ -12,7 +12,8 @@
     "test:workbench": "pnpm --filter @omnilab-eda/workbench test",
     "dev:web": "pnpm --filter @omnilab-eda/workbench dev:web",
     "check:eda": "node scripts/check-eda.mjs",
-    "eval:run": "node eval/cases/run.mjs"
+    "eval:run": "node eval/cases/run.mjs",
+    "eval:benchmark": "node eval/benchmark/run.mjs"
   },
   "license": "MIT"
 }
