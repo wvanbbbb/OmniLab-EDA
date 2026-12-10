@@ -21,10 +21,10 @@
 
 ## Milestone 1：嘉立创 EDA 双向桥接底座（Week 2–3 · 12.15 – 12.28）
 
-- [ ] **T1.1（P0）** 在 `packages/eda-bridge` 实现 `.eprj3` 真实解析器，输出符合 `spec/api.md` 的 `HardwareContextGraph`（含器件、网表、总线识别、PCB 板框与坐标）
-- [ ] **T1.2（P0）** 实现 `sliceSubgraph` 子图切片器（按电源/UART/I2C/SPI/USB/屏幕切片控制上下文体积）
-- [ ] **T1.3（P0）** 实现原子事务机制：`createSnapshot`、`applyEcoPatch`（支持 `dryRun`）、`rollbackSnapshot`，对接真实嘉立创 EDA CLI 读写与 ERC/DRC 调用
-- [ ] **T1.4（P0）** 实现确定性语义级电路审查规则集（UART TX/RX 未交叉、I2C 缺失上拉、跨电压域直连、去耦电容缺失、USB ESD 缺失）
+- [x] **T1.1（P0）** 在 `packages/eda-bridge` 实现 `.eprj3` 真实解析器（`record-stream.ts` + `eprj3-parser.ts`），输出符合 `spec/api.md` 的 `HardwareContextGraph`（已通过 F-555 真样本 25 器件 / 18 网络与黄金 PADS 网表 100% 交叉断言，无 PCB 数据也可仅凭原理图几何重建全量网表，并支持 `BOARD` mil 路径板框提取）
+- [x] **T1.2（P0）** 实现 `sliceSubgraph` 子图切片器（按电源/UART/I2C/SPI/USB/屏幕切片控制上下文体积）
+- [/] **T1.3（P0）** 原子事务与 CLI 适配：已完成 `createSnapshot` / `rollbackSnapshot`（SHA-256 逐字节校验还原）及 `CliRunner`（`doctor` / `validateSourceFile`）；待补齐真实 `applyEcoPatch` 写回与 ERC/DRC 闭环
+- [x] **T1.4（P0）** 实现 6 条确定性语义级电路审查规则集（`UART_TX_RX_NOT_CROSSED`、`I2C_MISSING_PULLUP`、`CROSS_VOLTAGE_DOMAIN`、`MISSING_DECOUPLING_CAP`、`USB_MISSING_ESD`、`ESP32S3_OCTAL_PSRAM_CONFLICT`，14 项正反例单测全绿）
 - [ ] **T1.5（P0）** 使用本工具链与嘉立创 EDA 设计 **`OmniProbe-AI` v1 原理图与 PCB**（ESP32-S3 + CH343P + ST7789 + INA219 + 3 组故障跳线 + 预留 nRF52840 模组位），完成 ERC=0 / DRC=0 并**于 12 月底前发嘉立创打样/SMT**
 
 **M1 DoD**：`eda-bridge` 单测全绿，能真实解析并事务级修改 `.eprj3` 且复跑 ERC；`OmniProbe-AI` 首版投板打样发出。

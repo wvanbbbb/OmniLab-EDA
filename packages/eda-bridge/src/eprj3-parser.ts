@@ -171,6 +171,16 @@ export async function parseEprj3Project(input: string): Promise<HardwareContextG
     })
     const outline=pcb.records.filter(r=>outlineLayerIds.includes(r.body.layerId) && r.body.layerId!==undefined)
     const polygon:Point[]=[]
+    for(const r of pcb.records)if(r.header.type==='BOARD'&&Array.isArray(r.body.path)) {
+      for(const contour of r.body.path)if(Array.isArray(contour)) {
+        let i=0
+        while(i<contour.length) {
+          if(typeof contour[i]==='string'){i++;continue}
+          if(typeof contour[i]==='number'&&typeof contour[i+1]==='number'){polygon.push({x:contour[i]*0.0254,y:contour[i+1]*0.0254});i+=2}
+          else i++
+        }
+      }
+    }
     for(const r of outline) {
       if(r.header.type==='LINE')polygon.push({x:num(r.body.startX)*0.0254,y:num(r.body.startY)*0.0254},{x:num(r.body.endX)*0.0254,y:num(r.body.endY)*0.0254})
       if(Array.isArray(r.body.points))for(const p of r.body.points)if(isObject(p))polygon.push({x:num(p.x)*0.0254,y:num(p.y)*0.0254})
