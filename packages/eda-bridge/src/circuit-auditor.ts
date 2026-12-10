@@ -29,6 +29,8 @@ export function auditCircuit(hcg: HardwareContextGraph): CircuitAuditReport {
   for(const name of i2cNets)if(!checkedI2c.has(name)) {
     checkedI2c.add(name)
     const n=hcg.nets.find(n=>n.name===name)
+    // A spare resistor's isolated stub is not an I2C bus, even if its label mentions SDA/SCL.
+    if(n?.endpoints.length===1 && hcg.components.some(c=>c.refDes===n.endpoints[0].refDes && c.pins.length===2 && /resistor|电阻/i.test(c.name)))continue
     if(n&&!resistorPullups(hcg,name).length) {
       const refs=n.endpoints.map(e=>e.refDes)
       const domain=n.endpoints.map(e=>hcg.components.find(c=>c.refDes===e.refDes)?.pins.find(p=>p.number===e.pinNumber)?.voltageDomain).find(v=>v&&isPower(v))

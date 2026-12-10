@@ -7,7 +7,7 @@ import { createEdaBridge, type EdaBridge } from '@omnilab-eda/eda-bridge'
 import { formatToolError, toMcpToolResult } from '../envelope.js'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
-const pathSchema = z.string().min(1).refine(path => !path.includes('\0'), 'Path contains a null byte')
+export const pathSchema = z.string().min(1).refine(path => !path.includes('\0'), 'Path contains a null byte')
 const rules = z.enum(['UART_TX_RX_NOT_CROSSED', 'I2C_MISSING_PULLUP', 'CROSS_VOLTAGE_DOMAIN', 'MISSING_DECOUPLING_CAP', 'USB_MISSING_ESD', 'ESP32S3_OCTAL_PSRAM_CONFLICT'])
 
 export async function resolveEprj3Path(path: string): Promise<string> {

@@ -1,0 +1,144 @@
+{"type":"DOCHEAD","id":"page"}||{"docType":"SCH_PAGE","uuid":"page"}|
+{"type":"TEXT","ticket":444,"id":"note"}||{"x":20,"y":20,"rotation":0,"value":"TC-04 Virtual HIL source fixture","color":null,"fontFamily":null,"fontSize":null,"fontWeight":null,"italic":null,"underline":null,"align":"LEFT_BOTTOM","fillColor":null,"zIndex":130,"groupId":"","locked":false,"strikeout":null,"yAxisDirection":"up"}|
+{"type":"COMPONENT","id":"U1"}||{"x":100,"y":100}|
+{"type":"ATTR","id":"U1Designator"}||{"parentId":"U1","key":"Designator","value":"U1"}|
+{"type":"ATTR","id":"U1Symbol"}||{"parentId":"U1","key":"Symbol","value":"U1-symbol"}|
+{"type":"ATTR","id":"U1Manufacturer Part"}||{"parentId":"U1","key":"Manufacturer Part","value":"ESP32-S3-WROOM-1-N16R8"}|
+{"type":"ATTR","id":"U1Value"}||{"parentId":"U1","key":"Value","value":"ESP32-S3-WROOM-1-N16R8"}|
+{"type":"WIRE","id":"U1-wire0"}||{}|
+{"type":"LINE","id":"U1-wire0-line"}||{"lineGroup":"U1-wire0","startX":100,"startY":100,"endX":120,"endY":100}|
+{"type":"ATTR","id":"U1-wire0-net"}||{"parentId":"U1-wire0","key":"NET","value":"3V3"}|
+{"type":"WIRE","id":"U1-wire1"}||{}|
+{"type":"LINE","id":"U1-wire1-line"}||{"lineGroup":"U1-wire1","startX":100,"startY":130,"endX":120,"endY":130}|
+{"type":"ATTR","id":"U1-wire1-net"}||{"parentId":"U1-wire1","key":"NET","value":"GND"}|
+{"type":"WIRE","id":"U1-wire2"}||{}|
+{"type":"LINE","id":"U1-wire2-line"}||{"lineGroup":"U1-wire2","startX":100,"startY":160,"endX":120,"endY":160}|
+{"type":"ATTR","id":"U1-wire2-net"}||{"parentId":"U1-wire2","key":"NET","value":"UART_TX"}|
+{"type":"WIRE","id":"U1-wire3"}||{}|
+{"type":"LINE","id":"U1-wire3-line"}||{"lineGroup":"U1-wire3","startX":100,"startY":190,"endX":120,"endY":190}|
+{"type":"ATTR","id":"U1-wire3-net"}||{"parentId":"U1-wire3","key":"NET","value":"UART_RX"}|
+{"type":"WIRE","id":"U1-wire4"}||{}|
+{"type":"LINE","id":"U1-wire4-line"}||{"lineGroup":"U1-wire4","startX":100,"startY":220,"endX":120,"endY":220}|
+{"type":"ATTR","id":"U1-wire4-net"}||{"parentId":"U1-wire4","key":"NET","value":"I2C_SDA"}|
+{"type":"WIRE","id":"U1-wire5"}||{}|
+{"type":"LINE","id":"U1-wire5-line"}||{"lineGroup":"U1-wire5","startX":100,"startY":250,"endX":120,"endY":250}|
+{"type":"ATTR","id":"U1-wire5-net"}||{"parentId":"U1-wire5","key":"NET","value":"I2C_SCL"}|
+{"type":"COMPONENT","id":"U2"}||{"x":250,"y":100}|
+{"type":"ATTR","id":"U2Designator"}||{"parentId":"U2","key":"Designator","value":"U2"}|
+{"type":"ATTR","id":"U2Symbol"}||{"parentId":"U2","key":"Symbol","value":"U2-symbol"}|
+{"type":"ATTR","id":"U2Manufacturer Part"}||{"parentId":"U2","key":"Manufacturer Part","value":"CH343P"}|
+{"type":"ATTR","id":"U2Value"}||{"parentId":"U2","key":"Value","value":"CH343P"}|
+{"type":"WIRE","id":"U2-wire0"}||{}|
+{"type":"LINE","id":"U2-wire0-line"}||{"lineGroup":"U2-wire0","startX":250,"startY":100,"endX":270,"endY":100}|
+{"type":"ATTR","id":"U2-wire0-net"}||{"parentId":"U2-wire0","key":"NET","value":"3V3"}|
+{"type":"WIRE","id":"U2-wire1"}||{}|
+{"type":"LINE","id":"U2-wire1-line"}||{"lineGroup":"U2-wire1","startX":250,"startY":130,"endX":270,"endY":130}|
+{"type":"ATTR","id":"U2-wire1-net"}||{"parentId":"U2-wire1","key":"NET","value":"GND"}|
+{"type":"WIRE","id":"U2-wire2"}||{}|
+{"type":"LINE","id":"U2-wire2-line"}||{"lineGroup":"U2-wire2","startX":250,"startY":160,"endX":270,"endY":160}|
+{"type":"ATTR","id":"U2-wire2-net"}||{"parentId":"U2-wire2","key":"NET","value":"UART_TX"}|
+{"type":"WIRE","id":"U2-wire3"}||{}|
+{"type":"LINE","id":"U2-wire3-line"}||{"lineGroup":"U2-wire3","startX":250,"startY":190,"endX":270,"endY":190}|
+{"type":"ATTR","id":"U2-wire3-net"}||{"parentId":"U2-wire3","key":"NET","value":"UART_RX"}|
+{"type":"COMPONENT","id":"U3"}||{"x":400,"y":100}|
+{"type":"ATTR","id":"U3Designator"}||{"parentId":"U3","key":"Designator","value":"U3"}|
+{"type":"ATTR","id":"U3Symbol"}||{"parentId":"U3","key":"Symbol","value":"U3-symbol"}|
+{"type":"ATTR","id":"U3Manufacturer Part"}||{"parentId":"U3","key":"Manufacturer Part","value":"INA219"}|
+{"type":"ATTR","id":"U3Value"}||{"parentId":"U3","key":"Value","value":"INA219"}|
+{"type":"WIRE","id":"U3-wire0"}||{}|
+{"type":"LINE","id":"U3-wire0-line"}||{"lineGroup":"U3-wire0","startX":400,"startY":100,"endX":420,"endY":100}|
+{"type":"ATTR","id":"U3-wire0-net"}||{"parentId":"U3-wire0","key":"NET","value":"3V3"}|
+{"type":"WIRE","id":"U3-wire1"}||{}|
+{"type":"LINE","id":"U3-wire1-line"}||{"lineGroup":"U3-wire1","startX":400,"startY":130,"endX":420,"endY":130}|
+{"type":"ATTR","id":"U3-wire1-net"}||{"parentId":"U3-wire1","key":"NET","value":"GND"}|
+{"type":"WIRE","id":"U3-wire2"}||{}|
+{"type":"LINE","id":"U3-wire2-line"}||{"lineGroup":"U3-wire2","startX":400,"startY":160,"endX":420,"endY":160}|
+{"type":"ATTR","id":"U3-wire2-net"}||{"parentId":"U3-wire2","key":"NET","value":"I2C_SDA"}|
+{"type":"WIRE","id":"U3-wire3"}||{}|
+{"type":"LINE","id":"U3-wire3-line"}||{"lineGroup":"U3-wire3","startX":400,"startY":190,"endX":420,"endY":190}|
+{"type":"ATTR","id":"U3-wire3-net"}||{"parentId":"U3-wire3","key":"NET","value":"I2C_SCL"}|
+{"type":"COMPONENT","id":"C1"}||{"x":550,"y":100}|
+{"type":"ATTR","id":"C1Designator"}||{"parentId":"C1","key":"Designator","value":"C1"}|
+{"type":"ATTR","id":"C1Symbol"}||{"parentId":"C1","key":"Symbol","value":"C1-symbol"}|
+{"type":"ATTR","id":"C1Manufacturer Part"}||{"parentId":"C1","key":"Manufacturer Part","value":"Capacitor"}|
+{"type":"ATTR","id":"C1Value"}||{"parentId":"C1","key":"Value","value":"100nF"}|
+{"type":"WIRE","id":"C1-wire0"}||{}|
+{"type":"LINE","id":"C1-wire0-line"}||{"lineGroup":"C1-wire0","startX":550,"startY":100,"endX":570,"endY":100}|
+{"type":"ATTR","id":"C1-wire0-net"}||{"parentId":"C1-wire0","key":"NET","value":"3V3"}|
+{"type":"WIRE","id":"C1-wire1"}||{}|
+{"type":"LINE","id":"C1-wire1-line"}||{"lineGroup":"C1-wire1","startX":550,"startY":130,"endX":570,"endY":130}|
+{"type":"ATTR","id":"C1-wire1-net"}||{"parentId":"C1-wire1","key":"NET","value":"GND"}|
+{"type":"COMPONENT","id":"R_PU1"}||{"x":700,"y":100}|
+{"type":"ATTR","id":"R_PU1Designator"}||{"parentId":"R_PU1","key":"Designator","value":"R_PU1"}|
+{"type":"ATTR","id":"R_PU1Symbol"}||{"parentId":"R_PU1","key":"Symbol","value":"R_PU1-symbol"}|
+{"type":"ATTR","id":"R_PU1Manufacturer Part"}||{"parentId":"R_PU1","key":"Manufacturer Part","value":"Resistor"}|
+{"type":"ATTR","id":"R_PU1Value"}||{"parentId":"R_PU1","key":"Value","value":"4.7kΩ"}|
+{"type":"WIRE","id":"R_PU1-wire0"}||{}|
+{"type":"LINE","id":"R_PU1-wire0-line"}||{"lineGroup":"R_PU1-wire0","startX":700,"startY":100,"endX":720,"endY":100}|
+{"type":"ATTR","id":"R_PU1-wire0-net"}||{"parentId":"R_PU1-wire0","key":"NET","value":"3V3"}|
+{"type":"WIRE","id":"R_PU1-wire1"}||{}|
+{"type":"LINE","id":"R_PU1-wire1-line"}||{"lineGroup":"R_PU1-wire1","startX":700,"startY":130,"endX":720,"endY":130}|
+{"type":"ATTR","id":"R_PU1-wire1-net"}||{"parentId":"R_PU1-wire1","key":"NET","value":"I2C_SDA_PU_OPEN"}|
+{"type":"COMPONENT","id":"R_PU2"}||{"x":850,"y":100}|
+{"type":"ATTR","id":"R_PU2Designator"}||{"parentId":"R_PU2","key":"Designator","value":"R_PU2"}|
+{"type":"ATTR","id":"R_PU2Symbol"}||{"parentId":"R_PU2","key":"Symbol","value":"R_PU2-symbol"}|
+{"type":"ATTR","id":"R_PU2Manufacturer Part"}||{"parentId":"R_PU2","key":"Manufacturer Part","value":"Resistor"}|
+{"type":"ATTR","id":"R_PU2Value"}||{"parentId":"R_PU2","key":"Value","value":"4.7kΩ"}|
+{"type":"WIRE","id":"R_PU2-wire0"}||{}|
+{"type":"LINE","id":"R_PU2-wire0-line"}||{"lineGroup":"R_PU2-wire0","startX":850,"startY":100,"endX":870,"endY":100}|
+{"type":"ATTR","id":"R_PU2-wire0-net"}||{"parentId":"R_PU2-wire0","key":"NET","value":"3V3"}|
+{"type":"WIRE","id":"R_PU2-wire1"}||{}|
+{"type":"LINE","id":"R_PU2-wire1-line"}||{"lineGroup":"R_PU2-wire1","startX":850,"startY":130,"endX":870,"endY":130}|
+{"type":"ATTR","id":"R_PU2-wire1-net"}||{"parentId":"R_PU2-wire1","key":"NET","value":"I2C_SCL_PU_OPEN"}|
+{"type":"DOCHEAD","id":"U1-symbol"}||{"docType":"SYMBOL","uuid":"U1-symbol"}|
+{"type":"META","id":"U1-meta"}||{"title":"ESP32-S3-WROOM-1-N16R8"}|
+{"type":"PIN","id":"U1-pin0"}||{"x":0,"y":0,"number":"1"}|
+{"type":"ATTR","id":"U1-pin-name0"}||{"parentId":"U1-pin0","key":"Pin Name","value":"3V3"}|
+{"type":"PIN","id":"U1-pin1"}||{"x":0,"y":30,"number":"2"}|
+{"type":"ATTR","id":"U1-pin-name1"}||{"parentId":"U1-pin1","key":"Pin Name","value":"GND"}|
+{"type":"PIN","id":"U1-pin2"}||{"x":0,"y":60,"number":"3"}|
+{"type":"ATTR","id":"U1-pin-name2"}||{"parentId":"U1-pin2","key":"Pin Name","value":"UART0_TX"}|
+{"type":"PIN","id":"U1-pin3"}||{"x":0,"y":90,"number":"4"}|
+{"type":"ATTR","id":"U1-pin-name3"}||{"parentId":"U1-pin3","key":"Pin Name","value":"UART0_RX"}|
+{"type":"PIN","id":"U1-pin4"}||{"x":0,"y":120,"number":"5"}|
+{"type":"ATTR","id":"U1-pin-name4"}||{"parentId":"U1-pin4","key":"Pin Name","value":"I2C_SDA"}|
+{"type":"PIN","id":"U1-pin5"}||{"x":0,"y":150,"number":"6"}|
+{"type":"ATTR","id":"U1-pin-name5"}||{"parentId":"U1-pin5","key":"Pin Name","value":"I2C_SCL"}|
+{"type":"DOCHEAD","id":"U2-symbol"}||{"docType":"SYMBOL","uuid":"U2-symbol"}|
+{"type":"META","id":"U2-meta"}||{"title":"CH343P"}|
+{"type":"PIN","id":"U2-pin0"}||{"x":0,"y":0,"number":"1"}|
+{"type":"ATTR","id":"U2-pin-name0"}||{"parentId":"U2-pin0","key":"Pin Name","value":"VCC"}|
+{"type":"PIN","id":"U2-pin1"}||{"x":0,"y":30,"number":"2"}|
+{"type":"ATTR","id":"U2-pin-name1"}||{"parentId":"U2-pin1","key":"Pin Name","value":"GND"}|
+{"type":"PIN","id":"U2-pin2"}||{"x":0,"y":60,"number":"3"}|
+{"type":"ATTR","id":"U2-pin-name2"}||{"parentId":"U2-pin2","key":"Pin Name","value":"TXD"}|
+{"type":"PIN","id":"U2-pin3"}||{"x":0,"y":90,"number":"4"}|
+{"type":"ATTR","id":"U2-pin-name3"}||{"parentId":"U2-pin3","key":"Pin Name","value":"RXD"}|
+{"type":"DOCHEAD","id":"U3-symbol"}||{"docType":"SYMBOL","uuid":"U3-symbol"}|
+{"type":"META","id":"U3-meta"}||{"title":"INA219"}|
+{"type":"PIN","id":"U3-pin0"}||{"x":0,"y":0,"number":"1"}|
+{"type":"ATTR","id":"U3-pin-name0"}||{"parentId":"U3-pin0","key":"Pin Name","value":"VCC"}|
+{"type":"PIN","id":"U3-pin1"}||{"x":0,"y":30,"number":"2"}|
+{"type":"ATTR","id":"U3-pin-name1"}||{"parentId":"U3-pin1","key":"Pin Name","value":"GND"}|
+{"type":"PIN","id":"U3-pin2"}||{"x":0,"y":60,"number":"3"}|
+{"type":"ATTR","id":"U3-pin-name2"}||{"parentId":"U3-pin2","key":"Pin Name","value":"SDA"}|
+{"type":"PIN","id":"U3-pin3"}||{"x":0,"y":90,"number":"4"}|
+{"type":"ATTR","id":"U3-pin-name3"}||{"parentId":"U3-pin3","key":"Pin Name","value":"SCL"}|
+{"type":"DOCHEAD","id":"C1-symbol"}||{"docType":"SYMBOL","uuid":"C1-symbol"}|
+{"type":"META","id":"C1-meta"}||{"title":"Capacitor"}|
+{"type":"PIN","id":"C1-pin0"}||{"x":0,"y":0,"number":"1"}|
+{"type":"ATTR","id":"C1-pin-name0"}||{"parentId":"C1-pin0","key":"Pin Name","value":"1"}|
+{"type":"PIN","id":"C1-pin1"}||{"x":0,"y":30,"number":"2"}|
+{"type":"ATTR","id":"C1-pin-name1"}||{"parentId":"C1-pin1","key":"Pin Name","value":"2"}|
+{"type":"DOCHEAD","id":"R_PU1-symbol"}||{"docType":"SYMBOL","uuid":"R_PU1-symbol"}|
+{"type":"META","id":"R_PU1-meta"}||{"title":"Resistor"}|
+{"type":"PIN","id":"R_PU1-pin0"}||{"x":0,"y":0,"number":"1"}|
+{"type":"ATTR","id":"R_PU1-pin-name0"}||{"parentId":"R_PU1-pin0","key":"Pin Name","value":"1"}|
+{"type":"PIN","id":"R_PU1-pin1"}||{"x":0,"y":30,"number":"2"}|
+{"type":"ATTR","id":"R_PU1-pin-name1"}||{"parentId":"R_PU1-pin1","key":"Pin Name","value":"2"}|
+{"type":"DOCHEAD","id":"R_PU2-symbol"}||{"docType":"SYMBOL","uuid":"R_PU2-symbol"}|
+{"type":"META","id":"R_PU2-meta"}||{"title":"Resistor"}|
+{"type":"PIN","id":"R_PU2-pin0"}||{"x":0,"y":0,"number":"1"}|
+{"type":"ATTR","id":"R_PU2-pin-name0"}||{"parentId":"R_PU2-pin0","key":"Pin Name","value":"1"}|
+{"type":"PIN","id":"R_PU2-pin1"}||{"x":0,"y":30,"number":"2"}|
+{"type":"ATTR","id":"R_PU2-pin-name1"}||{"parentId":"R_PU2-pin1","key":"Pin Name","value":"2"}|

@@ -98,3 +98,7 @@
 - [ ] `ESP32-S3` Wi-Fi 无线串口直连升级版 `NetPanel` 稳定透传，原生 USB-CDC/HID 被 `UsbPanel` 正确识别与剖析
 - [ ] `ST7789` 彩屏成功点亮并渲染由 `lvgl-studio` 生成的实时监控仪表盘
 - [ ] 拔插 3 组故障注入跳线（`JP_UART_SWAP` / `JP_I2C_PU` / `JP_TGT_PWR`）可稳定复现对应故障并触发 AI 反推与 EDA CLI 改版演示
+
+### WO-02 TC-04 structural fallback
+
+The fixture is a record-stream diagnostic-core schematic under tc-04/omniprobe-faulty. An isolated single-endpoint resistor stub mentioning SDA/SCL is not an active I2C bus. Expect exactly four critical findings before ECO and no findings after rewiring. When desktop doctor is disconnected or version-mismatched, use the real source editor within the snapshot transaction with runErc:false; report ercMode:offline-structural and liveErcVerified:false. Structural PASS does not assert live ERC=0.

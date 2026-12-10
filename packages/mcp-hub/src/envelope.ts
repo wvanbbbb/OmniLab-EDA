@@ -15,7 +15,8 @@ export function formatToolError(err: unknown): ToolFailure {
   const message = err instanceof Error ? err.message : String(err)
   const code = typeof err === 'object' && err !== null && 'code' in err ? String(err.code) : ''
   let classified = 'INTERNAL_ERROR', recoverable = false
-  if (code === 'ENOENT' || /\bENOENT\b/.test(message)) { classified = 'NOT_FOUND'; recoverable = true }
+  if (code === 'HIL_UNAVAILABLE') { classified = code; recoverable = true }
+  else if (code === 'ENOENT' || /\bENOENT\b/.test(message)) { classified = 'NOT_FOUND'; recoverable = true }
   else if (code === 'UNSUPPORTED_OP' || /UNSUPPORTED_OP/.test(message)) classified = 'UNSUPPORTED_OP'
   else if (/unavailable|disconnected/i.test(message)) { classified = 'EDA_UNAVAILABLE'; recoverable = true }
   else if (err instanceof ZodError || code === 'INVALID_INPUT' || /validation|invalid input|Invalid ECO|requires|must identify/i.test(message)) { classified = 'INVALID_INPUT'; recoverable = true }

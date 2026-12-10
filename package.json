@@ -10,7 +10,9 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "test:workbench": "pnpm --filter @omnilab-eda/workbench test",
-    "dev:web": "pnpm --filter @omnilab-eda/workbench dev:web"
+    "dev:web": "pnpm --filter @omnilab-eda/workbench dev:web",
+    "check:eda": "node scripts/check-eda.mjs",
+    "eval:run": "node eval/cases/run.mjs"
   },
   "license": "MIT"
 }

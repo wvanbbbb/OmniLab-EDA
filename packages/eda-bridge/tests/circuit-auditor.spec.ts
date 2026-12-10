@@ -50,3 +50,10 @@ it('is deterministic for the same graph apart from the report timestamp',()=>{
   const a=auditCircuit(h),b=auditCircuit(h)
   expect(a.findings).toEqual(b.findings)
 })
+
+it('excludes a spare resistor stub but keeps a singleton device SDA missing-pull-up finding', () => {
+  const h = graph()
+  h.components = [c('R_PU1', 'Resistor', [['1', '1', '3V3'], ['2', '2', 'I2C_SDA_PU_OPEN']], 'passive'), c('U1', 'sensor', [['1', 'SDA', 'I2C_SDA']])]
+  const findings = auditCircuit(connect(h)).findings
+  expect(findings.map(f => f.net)).toEqual(['I2C_SDA'])
+})

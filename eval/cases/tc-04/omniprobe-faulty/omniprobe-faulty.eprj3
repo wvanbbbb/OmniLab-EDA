@@ -1,0 +1,16 @@
+{
+  "name": "OmniProbe-AI diagnostic core",
+  "profile": {
+    "schematics": {
+      "main": {
+        "name": "Main"
+      }
+    },
+    "sheets": {
+      "p1": {
+        "schematic_uuid": "main",
+        "title": "P1"
+      }
+    }
+  }
+}

@@ -53,12 +53,20 @@ async function canonicalDirectory(path:string):Promise<string> {
   if(!(await lstat(absolute)).isDirectory())throw new Error('Expected a project directory')
   return absolute
 }
+export async function withProjectTransactionLock<T>(eprj3Path:string,fn:()=>Promise<T>):Promise<T> {
+  const originalPath=await canonicalDirectory(dirname(await resolveProjectPath(eprj3Path)))
+  if(busy.has(originalPath))throw new Error('Project transaction already in progress')
+  busy.add(originalPath)
+  try{return await fn()}finally{busy.delete(originalPath)}
+}
 export async function createSnapshot(eprj3Path:string,snapshotRoot?:string):Promise<EdaSnapshot> {
+  return withProjectTransactionLock(eprj3Path,()=>createSnapshotUnlocked(eprj3Path,snapshotRoot))
+}
+/** Internal helper: caller must hold the project transaction lock. */
+export async function createSnapshotUnlocked(eprj3Path:string,snapshotRoot?:string):Promise<EdaSnapshot> {
   const originalPath=await canonicalDirectory(dirname(await resolveProjectPath(eprj3Path)))
   const root=resolve(snapshotRoot??defaultRoot())
   if(inside(originalPath,root))throw new Error('Snapshot root must be outside the project directory')
-  if(busy.has(originalPath))throw new Error('Project transaction already in progress')
-  busy.add(originalPath)
   const txId=randomUUID(),stage=join(root,`.pending-${txId}`),destination=join(root,txId)
   try {
     const files=await hashTree(originalPath)
@@ -74,9 +82,15 @@ export async function createSnapshot(eprj3Path:string,snapshotRoot?:string):Prom
     roots.set(txId,root)
     return snapshot
   } catch(error) {await removeChild(stage,root);throw error}
-  finally{busy.delete(originalPath)}
 }
 export async function rollbackSnapshot(txId:string,snapshotRoot?:string):Promise<void> {
+  return restoreSnapshot(txId,snapshotRoot,false)
+}
+/** Internal helper: caller must hold the project transaction lock. */
+export async function rollbackSnapshotUnlocked(txId:string,snapshotRoot?:string):Promise<void> {
+  return restoreSnapshot(txId,snapshotRoot,true)
+}
+async function restoreSnapshot(txId:string,snapshotRoot:string|undefined,lockHeld:boolean):Promise<void> {
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(txId))throw new Error('Invalid transaction id')
   const root=await canonicalDirectory(resolve(snapshotRoot??roots.get(txId)??defaultRoot()))
   const transaction=await canonicalDirectory(join(root,txId)),backupPath=join(transaction,'project')
@@ -86,13 +100,13 @@ export async function rollbackSnapshot(txId:string,snapshotRoot?:string):Promise
   const original=resolve(manifest.originalPath),parent=dirname(original)
   if(original===parent||inside(original,root)||inside(root,original))throw new Error('Unsafe snapshot restore path')
   for(const [file,hash] of Object.entries(manifest.files))if(!file||file.includes('\\')||isAbsolute(file)||!inside(backupPath,resolve(backupPath,file))||!/^[a-f0-9]{64}$/.test(hash))throw new Error('Invalid snapshot file manifest')
-  await canonicalDirectory(backupPath)
-  verify(manifest.files,await hashTree(backupPath))
-  if(busy.has(original))throw new Error('Project transaction already in progress')
-  busy.add(original)
+  if(!lockHeld&&busy.has(original))throw new Error('Project transaction already in progress')
+  if(!lockHeld)busy.add(original)
   const stage=join(parent,`.omnilab-restore-${randomUUID()}`),quarantine=join(parent,`.omnilab-before-${randomUUID()}`)
   let displaced=false,installed=false
   try {
+    await canonicalDirectory(backupPath)
+    verify(manifest.files,await hashTree(backupPath))
     // Inspect the current tree before renaming it; in particular never traverse .git.
     let exists=true
     try{await canonicalDirectory(original);await hashTree(original)}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')exists=false;else throw error}
@@ -106,8 +120,7 @@ export async function rollbackSnapshot(txId:string,snapshotRoot?:string):Promise
     if(displaced)await renameWithRetry(quarantine,original)
     throw error
   }finally{
-    await removeChild(stage,parent)
-    busy.delete(original)
+    try{await removeChild(stage,parent)}finally{if(!lockHeld)busy.delete(original)}
   }
   if(displaced)await removeChild(quarantine,parent)
 }

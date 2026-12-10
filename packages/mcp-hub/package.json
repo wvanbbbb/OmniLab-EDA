@@ -23,6 +23,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.25.0",
     "@omnilab-eda/eda-bridge": "workspace:*",
+    "@omnilab-eda/hil-core": "workspace:*",
     "zod": "^3.25.76"
   },
   "devDependencies": {

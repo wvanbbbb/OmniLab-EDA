@@ -85,7 +85,10 @@ export function registerEdaSurface(ctx: WorkbenchContext, fence: (req: DshHttpRe
         }
         const payload = await readJsonBody(req)
         if (path === '/eda/api/doctor') {
-          try { writeJson(res, 200, await bridge.doctor()) }
+          try {
+            const result = await bridge.doctor()
+            writeJson(res, 200, { ...result, ...(!result.connected && result.versionMatch === false && result.bridgeVersion ? { error: `JLCEDA Pro ${result.bridgeVersion} 需要升级至 >= 4.1.118 才支持 CLI` } : {}) })
+          }
           catch (error) { writeJson(res, 200, { connected: false, error: error instanceof Error ? error.message : String(error) }) }
         } else writeJson(res, 200, await (path === '/eda/api/inspect' ? inspect(payload) : audit(payload)))
       } catch (error) { writeError(res, error) }

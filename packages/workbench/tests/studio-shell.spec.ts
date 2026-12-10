@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { StudioShell } from '../src/client/StudioShell.js'
@@ -98,12 +98,22 @@ describe('Studio integration', () => {
     expect(html).toContain('eda_inspect_project')
     expect(html).toContain('eda_circuit_audit')
     expect(html).toContain('LCEDA 未连接')
+    expect(html).toMatch(/<button type="button" class="studio-health studio-eda-health/)
     expect(html).toContain('加载并审查')
     expect(html).toContain('studio-eda')
     expect(html).toContain('待接入 M2')
     expect(html).toContain('Trust Fence ON')
     expect(html).toContain('#嘉立创EDA AI生态热身赛')
     expect(html).not.toContain('aria-label="助手模式"')
+  })
+
+  it('does not probe LCEDA while rendering the initial disconnected status', () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    try {
+      expect(renderToStaticMarkup(createElement(StudioShell))).toContain('LCEDA 未连接')
+      expect(fetch).not.toHaveBeenCalled()
+    } finally { vi.unstubAllGlobals() }
   })
 
   it('retains standalone chrome and supports immediate controlled HIL modes', () => {

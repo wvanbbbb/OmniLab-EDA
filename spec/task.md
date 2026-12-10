@@ -79,3 +79,7 @@
 - [ ] **T6.1（P0）** 按“大众评审任务卡”标准完善根目录中文 `README.md`、一键复现命令与《目标验收表》（核验核心目标加权完成度 ≥ 95%）
 - [ ] **T6.2（P0）** 录制清晰演示视频（含目标场景、正常闭环、真板跳线注入故障反推改版闭环、限制与复现说明，简介带 `#嘉立创EDA AI生态热身赛`）
 - [ ] **T6.3（P0）** 截稿前 2–3 天完成官网最终作品提交，并交叉检查 GitHub 仓库与视频链接匿名公开可访问性
+
+### WO-02 (T3.2 / T2.1 / T4.3)
+
+Implement explicit virtual HIL diagnostics, topology-correlated fault diagnosis, two HIL MCP tools, and TC-04 source ECO closure. DoD: four fault scenarios, topology-derived executable UART and spare I2C pull-up rewiring, snapshot/dry-run verification, and honest offline structural reporting without fabricated ERC. Host runs the workspace acceptance commands; sandbox must not execute pnpm or the EDA CLI.

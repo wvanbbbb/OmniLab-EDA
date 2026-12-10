@@ -131,26 +131,21 @@ export function StudioShell({ onFloat }: StudioShellProps) {
     return () => { disposed = true; controller?.abort(); clearTimeout(timer) }
   }, [])
   useEffect(() => { feedEnd.current?.scrollIntoView({ block: 'nearest' }) }, [cards, prefs.acpCollapsed])
-  useEffect(() => {
-    let disposed = false
-    let timer: ReturnType<typeof setTimeout>
-    let controller: AbortController | undefined
-    const probe = async () => {
-      controller = new AbortController()
-      const timeout = setTimeout(() => controller?.abort(), 15000)
-      try {
-        const response = await fetch('/eda/api/doctor', { signal: controller.signal, cache: 'no-store' })
-        const status = await response.json()
-        if (!disposed) setEdaDoctor(response.ok && typeof status?.connected === 'boolean' ? status : { connected: false })
-      } catch { if (!disposed) setEdaDoctor({ connected: false }) }
-      finally {
-        clearTimeout(timeout)
-        if (!disposed) timer = setTimeout(() => { void probe() }, 15000)
-      }
-    }
-    void probe()
-    return () => { disposed = true; controller?.abort(); clearTimeout(timer) }
-  }, [])
+  const [doctorBusy, setDoctorBusy] = useState(false)
+  const doctorInFlight = useRef(false)
+  const probeDoctor = async () => {
+    if (doctorInFlight.current) return
+    doctorInFlight.current = true
+    setDoctorBusy(true)
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 15000)
+    try {
+      const response = await fetch('/eda/api/doctor', { signal: controller.signal, cache: 'no-store' })
+      const status = await response.json()
+      setEdaDoctor(response.ok && typeof status?.connected === 'boolean' ? status : { connected: false })
+    } catch { setEdaDoctor({ connected: false }) }
+    finally { clearTimeout(timeout); doctorInFlight.current = false; setDoctorBusy(false) }
+  }
 
   const navigate = (id: StudioWorkspaceId) => {
     setWorkspace(id)
@@ -172,7 +167,7 @@ export function StudioShell({ onFloat }: StudioShellProps) {
     <header className="studio-topbar">
       <div className="studio-brand"><span className="studio-brand-mark">OL</span><strong>OmniLab-EDA <small>STUDIO</small></strong></div>
       <span className={`studio-health is-${health}`} role="status"><i />{health === 'online' ? '本地服务在线' : health === 'offline' ? '本地服务离线' : '正在探测服务'}</span>
-      <span className={`studio-health studio-eda-health ${edaDoctor.connected ? 'is-online' : 'is-disconnected'}`} role="status" title={edaDoctor.error ?? (edaDoctor.versionMatch === false ? 'CLI 版本不匹配' : 'EDA CLI 实时探测')}><i />{edaDoctor.connected ? `LCEDA ${edaDoctor.bridgeVersion} · ${edaDoctor.runMode}` : 'LCEDA 未连接'}</span>
+      <button type="button" className={`studio-health studio-eda-health ${edaDoctor.connected ? 'is-online' : 'is-disconnected'}`} disabled={doctorBusy} aria-busy={doctorBusy} onClick={() => { void probeDoctor() }} title={edaDoctor.error ?? '点击检查 LCEDA CLI 连接'}><span role="status"><i />{doctorBusy ? 'LCEDA 检查中' : edaDoctor.versionMatch === false && edaDoctor.bridgeVersion ? `LCEDA ${edaDoctor.bridgeVersion.split('.').slice(0, 3).join('.')} · 需升级` : edaDoctor.connected ? `LCEDA ${edaDoctor.bridgeVersion} · ${edaDoctor.runMode}` : 'LCEDA 未连接'}</span></button>
       <div className="studio-topbar-actions">
         <select aria-label="ACP Agent 偏好（待接入执行引擎）" value={prefs.agentId} onChange={e => setPrefs(p => ({ ...p, agentId: e.target.value as AcpAgentId }))}>{ACP_AGENTS.map(a => <option key={a.id} value={a.id}>{a.label}</option>)}</select>
         <button type="button" role="switch" aria-checked={prefs.theme === 'lab'} aria-label="浅色实验室主题" title={prefs.theme === 'obsidian' ? '切换浅色实验室' : '切换深色仪器'} onClick={() => setPrefs(p => ({ ...p, theme: p.theme === 'obsidian' ? 'lab' : 'obsidian' }))}>{prefs.theme === 'obsidian' ? '☼' : '☾'}<span className="studio-theme-label"> {prefs.theme === 'obsidian' ? '深色仪器' : '浅色实验'}</span></button>
