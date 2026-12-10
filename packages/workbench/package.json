@@ -27,6 +27,7 @@
     "dev:web": "pnpm build && node ./lib/cli.js"
   },
   "dependencies": {
+    "@omnilab-eda/eda-bridge": "workspace:*",
     "mqtt": "^5.16.0",
     "serialport": "^13.0.0",
     "ws": "^8.18.0"

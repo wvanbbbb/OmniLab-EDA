@@ -3,6 +3,9 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { StudioShell } from '../src/client/StudioShell.js'
 import { SerialPanel } from '../src/client/SerialPanel.js'
+import { parseEprj3Project, auditCircuit, sliceSubgraph } from '@omnilab-eda/eda-bridge'
+import { fileURLToPath } from 'node:url'
+import { EdaProjectView, auditSummary, bomCsv, filterBomComponents } from '../src/client/EdaPanel.js'
 import {
   ACP_AGENTS, STUDIO_GROUPS, STUDIO_WORKSPACES, STUDIO_STORAGE_KEY,
   ACP_CARD_LIMIT, ACP_TEXT_LIMIT, appendAcpCard, isStudioHealth,
@@ -92,6 +95,11 @@ describe('Studio integration', () => {
     expect(html).toContain('serial_read')
     expect(html).toContain('serial_status')
     expect(html).toContain('lvgl_generate')
+    expect(html).toContain('eda_inspect_project')
+    expect(html).toContain('eda_circuit_audit')
+    expect(html).toContain('LCEDA 未连接')
+    expect(html).toContain('加载并审查')
+    expect(html).toContain('studio-eda')
     expect(html).toContain('待接入 M2')
     expect(html).toContain('Trust Fence ON')
     expect(html).toContain('#嘉立创EDA AI生态热身赛')
@@ -107,5 +115,53 @@ describe('Studio integration', () => {
     expect(studio).not.toContain('dsh-serial-header"')
     expect(studio).toContain('TCP')
     expect(studio).toContain('MQTT')
+  })
+})
+
+describe('real EDA and BOM presentation', () => {
+  const fixture = fileURLToPath(new URL('../../../eval/fixtures/jlc-555-breath/jlc-555-breath-3c390f815db6/jlc-555-breath-3c390f815db6.eprj3', import.meta.url))
+
+  it('renders every actual part, net endpoint, rule and audit hint', async () => {
+    const hcg = await parseEprj3Project(fixture)
+    const report = auditCircuit(hcg)
+    const props = {
+      inspection: { hcg, stats: { componentCount: hcg.components.length, netCount: hcg.nets.length, busSummary: { uart: hcg.buses.uart.length, i2c: hcg.buses.i2c.length, spi: hcg.buses.spi.length, usb: hcg.buses.usb.length } } },
+      report, domain: '' as const, busy: false, onDomain: () => {}, onSend: () => {},
+    }
+    const bom = renderToStaticMarkup(createElement(EdaProjectView, { ...props, view: 'bom' }))
+    for (const component of hcg.components) {
+      expect(bom).toContain(`<td>${component.refDes}</td>`)
+      if (component.lcscPart) expect(bom).toContain(component.lcscPart)
+    }
+    expect(bom.match(/<tbody><tr>|<\/tr><tr>/g)).toHaveLength(25)
+    const eda = renderToStaticMarkup(createElement(EdaProjectView, { ...props, view: 'eda' }))
+    expect(eda.match(/class="studio-eda-rule"/g)).toHaveLength(6)
+    for (const net of hcg.nets) for (const endpoint of net.endpoints) expect(eda).toContain(`${endpoint.refDes}.${endpoint.pinNumber}`)
+    const summary = auditSummary(hcg, report)
+    for (const finding of report.findings) {
+      expect(eda).toContain(finding.rule)
+      expect(summary).toContain(finding.fixHint)
+      expect(summary).toContain(finding.net ?? '')
+    }
+    expect(summary).toContain(hcg.sourcePath)
+    expect(summary).toContain('critical: 0')
+    const power = renderToStaticMarkup(createElement(EdaProjectView, { ...props, view: 'eda', domain: 'power', inspection: { ...props.inspection, slice: sliceSubgraph(hcg, ['power']) } }))
+    expect(power).toContain('aria-pressed="true">power')
+    const incomplete = renderToStaticMarkup(createElement(EdaProjectView, { ...props, view: 'eda', report: null }))
+    expect(incomplete).toContain('审查未完成')
+    expect(incomplete).not.toContain('critical 0')
+  })
+
+  it('filters real BOM fields by keyword/category and copies complete CSV rows', async () => {
+    const { components } = await parseEprj3Project(fixture)
+    expect(filterBomComponents(components, ' c165948 ', '')).toEqual(components.filter(component => component.lcscPart === 'C165948'))
+    expect(filterBomComponents(components, '', 'passive')).toEqual(components.filter(component => component.category === 'passive'))
+    expect(filterBomComponents(components, 'definitely-missing', '')).toEqual([])
+    const csv = bomCsv(components)
+    expect(csv.split('\r\n')).toHaveLength(26)
+    for (const component of components) expect(csv).toContain(`"${component.refDes}"`)
+    const quoted = bomCsv([{ ...components[0], name: 'quoted "name",\nnext', value: '=1+1' }])
+    expect(quoted).toContain('"quoted ""name"",\nnext"')
+    expect(quoted).toContain('"\'=1+1"')
   })
 })

@@ -9,6 +9,17 @@ interface Manifest extends EdaSnapshot { files: Record<string,string> }
 const roots = new Map<string,string>()
 const busy = new Set<string>()
 const defaultRoot = () => resolve('.omnilab-snapshots')
+const RETRYABLE_RENAME_CODES = new Set(['EPERM', 'EACCES', 'EBUSY'])
+async function renameWithRetry(from: string, to: string, attempts = 12): Promise<void> {
+  for (let i = 0; ; i++) {
+    try { await rename(from, to); return }
+    catch (error) {
+      const code = (error as NodeJS.ErrnoException).code
+      if (i >= attempts - 1 || !code || !RETRYABLE_RENAME_CODES.has(code)) throw error
+      await new Promise(resolveTimer => setTimeout(resolveTimer, 100 * (i + 1)))
+    }
+  }
+}
 function inside(parent: string, child: string): boolean {
   const rel=relative(parent,child)
   return rel===''||(!isAbsolute(rel)&&rel!=='..'&&!rel.startsWith(`..\\`)&&!rel.startsWith('../'))
@@ -59,7 +70,7 @@ export async function createSnapshot(eprj3Path:string,snapshotRoot?:string):Prom
     verify(files,await hashTree(originalPath))
     const snapshot:EdaSnapshot={txId,originalPath,backupPath,createdAt:new Date().toISOString()}
     await writeFile(join(stage,'manifest.json'),JSON.stringify({...snapshot,files},null,2),'utf8')
-    await rename(stage,destination)
+    await renameWithRetry(stage,destination)
     roots.set(txId,root)
     return snapshot
   } catch(error) {await removeChild(stage,root);throw error}
@@ -87,12 +98,12 @@ export async function rollbackSnapshot(txId:string,snapshotRoot?:string):Promise
     try{await canonicalDirectory(original);await hashTree(original)}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')exists=false;else throw error}
     await cp(backupPath,stage,{recursive:true,errorOnExist:true,force:false})
     verify(manifest.files,await hashTree(stage))
-    if(exists){await rename(original,quarantine);displaced=true}
-    await rename(stage,original);installed=true
+    if(exists){await renameWithRetry(original,quarantine);displaced=true}
+    await renameWithRetry(stage,original);installed=true
     verify(manifest.files,await hashTree(original))
   }catch(error){
     if(installed)await removeChild(original,parent)
-    if(displaced)await rename(quarantine,original)
+    if(displaced)await renameWithRetry(quarantine,original)
     throw error
   }finally{
     await removeChild(stage,parent)

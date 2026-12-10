@@ -11,7 +11,7 @@ describe('standalone HTTP server', () => {
   it('serves the workbench and APIs, enforces the fence, and closes upgraded sockets', async () => {
     server = await createStandaloneServer({ port: 0, usageLog: createUsageLog(() => {}, { path: 'memory://server' }) })
     const base = server.url
-    expect(server.tools.list().map(tool => tool.name).sort()).toEqual(['lvgl_generate', 'serial_read', 'serial_status'])
+    expect(server.tools.list().map(tool => tool.name).sort()).toEqual(['eda_circuit_audit', 'eda_inspect_project', 'lvgl_generate', 'serial_read', 'serial_status'])
     expect(await server.tools.execute('serial_status', {})).toEqual({ connected: false })
     expect(new URL(base).hostname).toBe('127.0.0.1')
     for (const path of ['/', '/serial/window']) {

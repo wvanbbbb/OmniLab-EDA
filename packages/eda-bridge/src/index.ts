@@ -12,8 +12,11 @@ import { sliceSubgraph } from './subgraph-slicer.js'
 import { auditCircuit } from './circuit-auditor.js'
 import { createSnapshot, rollbackSnapshot } from './snapshot.js'
 import { CliRunner, type CliRunnerOptions } from './cli-runner.js'
+import { applySourceEco, sourceFiles } from './eco-editor.js'
+import { resolveProjectPath } from './eprj3-parser.js'
+import { dirname } from 'node:path'
 
-/** Live source mutation/ERC/DRC require a version-verified editor adapter. */
+/** Override the default source editor and CLI checks for alternate editor integrations. */
 export interface EdaBridgeOptions extends CliRunnerOptions {
   snapshotRoot?:string
   editor?:{
@@ -24,7 +27,7 @@ export interface EdaBridgeOptions extends CliRunnerOptions {
 }
 export function createEdaBridge(options:EdaBridgeOptions={}):EdaBridge {
   const cli=new CliRunner(options)
-  const editor=()=>{if(!options.editor)throw new Error('A version-verified EDA editor adapter is required for ECO/ERC/DRC');return options.editor}
+  const editor=()=>options.editor??{apply:applySourceEco,runErc:(path:string)=>cli.runErc(path),runDrc:(path:string)=>cli.runDrc(path)}
   return {
     doctor:()=>cli.doctor(),validateSourceFile:(path,opts)=>cli.validateSourceFile(path,opts),
     parseProject:parseEprj3Project,sliceSubgraph,auditCircuit,
@@ -39,6 +42,9 @@ export function createEdaBridge(options:EdaBridgeOptions={}):EdaBridge {
       const adapter=editor(),snapshot=await createSnapshot(path,options.snapshotRoot)
       try {
         await adapter.apply(path,ops)
+        if(!options.editor)for(const file of await sourceFiles(dirname(await resolveProjectPath(path)))) {
+          if((await cli.validateSourceFile(file)).errorCount>0)throw new Error(`ECO source validation failed: ${file}`)
+        }
         const result:EcoPatchResult={txId:snapshot.txId,dryRun:false,appliedOps:ops.length,ecoReportMarkdown:report}
         if(opts.runErc??true){result.ercAfter=await adapter.runErc(path);if(result.ercAfter.errorCount)throw new Error('ECO failed ERC verification')}
         if(opts.runDrc){result.drcAfter=await adapter.runDrc(path);if(result.drcAfter.errorCount)throw new Error('ECO failed DRC verification')}

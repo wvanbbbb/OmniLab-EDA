@@ -201,9 +201,19 @@ export interface OmniLabConfig {
 - 进程内 `ToolRegistry` 已注册工具：`serial_read`、`serial_status`、`lvgl_generate`
 
 ### 5.2 新增路由与 Virtual HIL 事件帧（统一过 `trust-fence`）
-- `POST /eda/api/inspect`：上传/指定 `.eprj3` 路径并返回 `HardwareContextGraph`
-- `POST /eda/api/audit`：执行语义电路审查并返回问题清单
+- `GET /eda/api/doctor`：探测本机嘉立创 EDA CLI 连通状态（返回 `{ connected, bridgeVersion?, runMode?, error? }`，客户端未启动时诚实返回 `connected: false`）
+- `POST /eda/api/inspect`：传入 `{ eprj3Path, domains? }`，实时解析 `.eprj3` 并返回 `{ hcg, slice?, stats }`（支持子图切片）
+- `POST /eda/api/audit`：传入 `{ eprj3Path }`，实时执行 6 条确定性语义电路审查并返回 `{ projectName, summary, findings, auditedAt }`
 - `POST /eda/api/diagnose`：结合当前 HIL 日志与 `.eprj3` 执行故障反推，返回根因与 `EcoPatchOperation[]`
 - `POST /eda/api/apply-eco`：支持 `dryRun: true/false` 执行或预览 ECO 修复并复跑 ERC
 - `POST /hil/api/virtual/start`：启动指定故障场景的 Virtual HIL 仿真桩（响应头与事件帧显式标记 `backend: 'virtual'`）
-- 新增 `workbench` / `mcp-hub` 工具：`eda_inspect_project`、`usb_inspect`、`usb_capture_read`、`board_fault_diagnose`
+- `workbench` / `mcp-hub` 工具：`serial_read`、`serial_status`、`lvgl_generate`、`eda_inspect_project`、`eda_circuit_audit`、`usb_inspect`、`usb_capture_read`、`board_fault_diagnose`
+
+
+### T1.3: source ECO and CLI verification
+
+The default bridge uses the real record-stream source editor. `update_param` requires `targetRefDes`, `params.value` (string/number/boolean), and optional `params.key` (default `Value`); it updates an existing unique schematic ATTR. Structural attributes (Designator, Symbol, Device, Footprint, Unique ID) are unsupported. `add_annotation` requires `targetRefDes`, `params.text`, and optional finite `params.x` / `params.y` (default component anchor). It copies a verified TEXT record shape from the target sheet; a sheet without that template is unsupported. Ambiguous or missing component/attribute targets fail.
+
+`swap_net`, `add_component`, and `set_pcb_rule` throw `UNSUPPORTED_OP`; geometric rewiring and PCB rules are not implemented. Dry-run defaults to true and returns a preview without applying operations. Writes plan all operations first, run inside a full-project snapshot transaction, validate source streams using CLI format validate, then run ERC by default and optional DRC. Any failure rolls back. Unchanged files retain their original bytes. Custom editor overrides retain responsibility for source validation.
+
+ERC/DRC uses doctor, mode query, open --path, invoke --session --code --timeout 90000, and session close in finally. Schematic code waits for sch_Document.waitForAllDocsConsistent({timeoutMs:60000}) then sch_Drc.check(true,false,true); PCB uses pcb_Drc.check(true,false,true). Disconnected/version-mismatched clients, nonzero exits and non-array results fail explicitly. Issue counts use type error/warn; each primitive contributes a report item with rule and name. Only the newly opened session is closed.

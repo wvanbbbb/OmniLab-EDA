@@ -8,6 +8,7 @@ const NODE_BUILTINS = new Set([...builtinModules, ...builtinModules.map(id => `n
 /** Reject Node builtins in the browser bundle. */
 function purityGatePlugin(): NonNullable<UserConfig['plugins']> {
   return { name: 'workbench-browser-purity', resolveId(source: string) {
+    if (source === '@omnilab-eda/eda-bridge' || source.startsWith('@omnilab-eda/eda-bridge/')) throw new Error('Server EDA bridge in browser: ' + source)
     if (NODE_BUILTINS.has(source)) throw new Error('Node builtin in browser: ' + source)
     return null
   } }
@@ -87,6 +88,7 @@ export default [
     format: ['esm'],
     platform: 'node',
     target: 'es2024',
+    external: ['@omnilab-eda/eda-bridge'],
     fixedExtension: false,
     outputOptions: { codeSplitting: false },
     dts: false,

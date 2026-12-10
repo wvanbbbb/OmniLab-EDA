@@ -18,12 +18,15 @@ import { registerSerialTools } from './serial-tools.js'
 import { registerLvglRoute, registerLvglSnapshotRoute, registerLvglTools } from './lvgl-bridge.js'
 import { createNetService, registerNetSurface } from './net-service.js'
 import { createUsageLog, type UsageLog } from './usage-log.js'
+import { registerEdaSurface, type EdaReadBridge } from './eda-routes.js'
 
 export const name = 'dsh-serial'
 
 const inject = ['webServer', 'webRuntime', 'tools']
 
 export interface ApplyOptions {
+  /** Read-only bridge injection, including doctor probes for offline tests. */
+  edaBridge?: EdaReadBridge
   /**
    * Injected usage log (7.8); defaults to the real node fs sink at
    * %USERPROFILE%\.dsh-desktop\dsh-serial.log. Tests inject an in-memory log.
@@ -108,6 +111,8 @@ export function apply(ctx: WorkbenchContext, options?: ApplyOptions) {
     isTrustedApiRequest(req, ctx.webRuntime.trustedHosts)
 
   const api = buildSerialApi(service)
+
+  ctx.effect(() => registerEdaSurface(ctx, fence, options?.edaBridge), 'workbench: EDA read-only routes and tools')
 
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',

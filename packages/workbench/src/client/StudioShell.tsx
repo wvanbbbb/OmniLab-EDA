@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { SerialPanel } from './SerialPanel.js'
+import { EdaPanel } from './EdaPanel.js'
+import type { EdaBridge } from '@omnilab-eda/eda-bridge'
 import {
   ACP_AGENTS, STUDIO_GROUPS, STUDIO_WORKSPACES, appendAcpCard, isStudioHealth,
   loadStudioPrefs, saveStudioPrefs, workspaceToMode,
@@ -25,23 +27,11 @@ function StudioIcon({ id }: { id: StudioWorkspaceId }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[id]} /></svg>
 }
 
-type ContractWorkspace = Exclude<StudioWorkspaceId, 'serial' | 'net' | 'usb' | 'ble' | 'lvgl'>
+type ContractWorkspace = Exclude<StudioWorkspaceId, 'serial' | 'net' | 'usb' | 'ble' | 'lvgl' | 'eda' | 'bom'>
 const CONTRACTS: Record<ContractWorkspace, {
   module: string; milestone: string; description: string; input: string; output: string
   tools: ReadonlyArray<readonly [string, string]>
 }> = {
-  bom: {
-    module: 'packages/mcp-hub', milestone: 'M2 · T2.1',
-    description: '从电气需求出发，对齐立创基础库、高频料与封装约束。真实选型引擎接入后，在此审阅候选与替代料。',
-    input: 'requirements · preferBasicLib?', output: '结构化 BOM · 立创料号 · 封装 · 替代料',
-    tools: [['bom_select_components', '按电气规格检索与校验器件候选']],
-  },
-  eda: {
-    module: 'packages/eda-bridge', milestone: 'M1 · T1.1–T1.4',
-    description: '以真实 .eprj3 为硬件事实源，连接拓扑、语义电路审查与 ECO 事务。当前尚未加载工程，暂无 ERC 报告。',
-    input: 'eprj3Path · domains? · rules?', output: 'HardwareContextGraph · 电路问题 · EcoPatchResult',
-    tools: [['eda_inspect_project', '只读提取器件、网络、总线与 PCB 坐标'], ['eda_circuit_audit', '电源 / 电平域 / UART / I2C / USB 语义审查'], ['eda_apply_eco', '原子快照 → dryRun → 写回 → ERC → 失败回滚'], ['eda_rollback', '根据 txId 恢复原始工程']],
-  },
   layout: {
     module: 'packages/mcp-hub', milestone: 'M2 · T2.2',
     description: '为线宽、间距与差分对提供规则接线位，支持后续代理到外部 Layout MCP。当前暂无 PCB 约束或 DRC 结果。',
@@ -75,7 +65,7 @@ function ContractView({ id, onLvgl }: { id: ContractWorkspace; onLvgl(): void })
   return <div className="studio-page">
     <section className="studio-card studio-intro">
       <div><span className="studio-eyebrow">ENGINE CONNECTION</span><h2>{STUDIO_WORKSPACES.find(w => w.id === id)?.label}</h2><p>{contract.description}</p></div>
-      <span className="studio-badge studio-pending">待接入 M1/M2 引擎</span>
+      <span className="studio-badge studio-pending">待接入 M2/M3 引擎</span>
     </section>
     <div className="studio-contract-grid">
       <section className="studio-card studio-empty-stage">
@@ -108,6 +98,7 @@ export function StudioShell({ onFloat }: StudioShellProps) {
   const [workspace, setWorkspace] = useState<StudioWorkspaceId>('serial')
   const [panelMode, setPanelMode] = useState<StudioPanelMode>('serial')
   const [health, setHealth] = useState<'checking' | 'online' | 'offline'>('checking')
+  const [edaDoctor, setEdaDoctor] = useState<Partial<Awaited<ReturnType<EdaBridge['doctor']>>> & { connected: boolean; error?: string }>({ connected: false })
   const [cards, setCards] = useState<readonly AcpCard[]>([])
   const [draft, setDraft] = useState('')
   const [copyStatus, setCopyStatus] = useState('')
@@ -115,6 +106,7 @@ export function StudioShell({ onFloat }: StudioShellProps) {
   const feedEnd = useRef<HTMLDivElement>(null)
   const selected = STUDIO_WORKSPACES.find(w => w.id === workspace)!
   const hilMode = workspaceToMode(workspace)
+  const edaActive = workspace === 'eda' || workspace === 'bom'
   const agent = ACP_AGENTS.find(a => a.id === prefs.agentId)!
 
   useEffect(() => { saveStudioPrefs(prefs) }, [prefs])
@@ -139,6 +131,26 @@ export function StudioShell({ onFloat }: StudioShellProps) {
     return () => { disposed = true; controller?.abort(); clearTimeout(timer) }
   }, [])
   useEffect(() => { feedEnd.current?.scrollIntoView({ block: 'nearest' }) }, [cards, prefs.acpCollapsed])
+  useEffect(() => {
+    let disposed = false
+    let timer: ReturnType<typeof setTimeout>
+    let controller: AbortController | undefined
+    const probe = async () => {
+      controller = new AbortController()
+      const timeout = setTimeout(() => controller?.abort(), 15000)
+      try {
+        const response = await fetch('/eda/api/doctor', { signal: controller.signal, cache: 'no-store' })
+        const status = await response.json()
+        if (!disposed) setEdaDoctor(response.ok && typeof status?.connected === 'boolean' ? status : { connected: false })
+      } catch { if (!disposed) setEdaDoctor({ connected: false }) }
+      finally {
+        clearTimeout(timeout)
+        if (!disposed) timer = setTimeout(() => { void probe() }, 15000)
+      }
+    }
+    void probe()
+    return () => { disposed = true; controller?.abort(); clearTimeout(timer) }
+  }, [])
 
   const navigate = (id: StudioWorkspaceId) => {
     setWorkspace(id)
@@ -160,6 +172,7 @@ export function StudioShell({ onFloat }: StudioShellProps) {
     <header className="studio-topbar">
       <div className="studio-brand"><span className="studio-brand-mark">OL</span><strong>OmniLab-EDA <small>STUDIO</small></strong></div>
       <span className={`studio-health is-${health}`} role="status"><i />{health === 'online' ? '本地服务在线' : health === 'offline' ? '本地服务离线' : '正在探测服务'}</span>
+      <span className={`studio-health studio-eda-health ${edaDoctor.connected ? 'is-online' : 'is-disconnected'}`} role="status" title={edaDoctor.error ?? (edaDoctor.versionMatch === false ? 'CLI 版本不匹配' : 'EDA CLI 实时探测')}><i />{edaDoctor.connected ? `LCEDA ${edaDoctor.bridgeVersion} · ${edaDoctor.runMode}` : 'LCEDA 未连接'}</span>
       <div className="studio-topbar-actions">
         <select aria-label="ACP Agent 偏好（待接入执行引擎）" value={prefs.agentId} onChange={e => setPrefs(p => ({ ...p, agentId: e.target.value as AcpAgentId }))}>{ACP_AGENTS.map(a => <option key={a.id} value={a.id}>{a.label}</option>)}</select>
         <button type="button" role="switch" aria-checked={prefs.theme === 'lab'} aria-label="浅色实验室主题" title={prefs.theme === 'obsidian' ? '切换浅色实验室' : '切换深色仪器'} onClick={() => setPrefs(p => ({ ...p, theme: p.theme === 'obsidian' ? 'lab' : 'obsidian' }))}>{prefs.theme === 'obsidian' ? '☼' : '☾'}<span className="studio-theme-label"> {prefs.theme === 'obsidian' ? '深色仪器' : '浅色实验'}</span></button>
@@ -170,17 +183,18 @@ export function StudioShell({ onFloat }: StudioShellProps) {
     <div className="studio-body">
       <nav className="studio-rail" aria-label="Studio 工作区">{STUDIO_GROUPS.map(group => <div className="studio-rail-group" key={group.id} role="group" aria-label={group.label}><div className="studio-rail-label">{group.short}</div>{STUDIO_WORKSPACES.filter(w => w.group === group.id).map(w => <button key={w.id} aria-label={w.label} aria-current={workspace === w.id ? 'page' : false} className={workspace === w.id ? 'is-active' : ''} title={w.label} onClick={() => navigate(w.id)}><StudioIcon id={w.id} /><span>{w.short}</span></button>)}</div>)}</nav>
       <main className="studio-workspace">
-        <div className="studio-workspace-heading"><div><span className="studio-eyebrow">{selected.caption}</span><h1>{selected.label}</h1></div><span className="studio-badge">{hilMode ? 'HIL / 本地工作台' : 'ENGINE / 待接入'}</span></div>
+        <div className="studio-workspace-heading"><div><span className="studio-eyebrow">{selected.caption}</span><h1>{selected.label}</h1></div><span className="studio-badge">{hilMode ? 'HIL / 本地工作台' : edaActive ? 'EDA / 只读工程' : 'ENGINE / 待接入'}</span></div>
         {/* Keep one HIL instance alive across workspaces, preserving connections and logs. */}
         <div className="studio-hil" hidden={hilMode === null}>
           {workspace === 'serial' && <div className="studio-serial-tabs" role="tablist" aria-label="串口终端类型"><button role="tab" aria-selected={panelMode === 'serial'} onClick={() => setPanelMode('serial')}>串口控制台</button><button role="tab" aria-selected={panelMode === 'nuttx'} onClick={() => setPanelMode('nuttx')}>NuttX NSH</button></div>}
           <SerialPanel controlledMode={panelMode} studioChrome pushToAgent={pushToAgent} />
         </div>
-        {hilMode === null && <ContractView id={workspace as ContractWorkspace} onLvgl={() => navigate('lvgl')} />}
+        <div className="studio-eda" hidden={!edaActive}><EdaPanel view={workspace === 'bom' ? 'bom' : 'eda'} pushToAgent={pushToAgent} /></div>
+        {hilMode === null && !edaActive && <ContractView id={workspace as ContractWorkspace} onLvgl={() => navigate('lvgl')} />}
       </main>
       <aside id="studio-acp" className="studio-acp" hidden={prefs.acpCollapsed} aria-label="ACP Agent 上下文">
         <div className="studio-drawer-heading"><span className="studio-eyebrow">ACP / AGENT CONTEXT</span><div className="studio-card-heading"><h2>{agent.label}</h2><button onClick={() => { setCards([]); setCopyStatus('') }} disabled={cards.length === 0}>清空</button></div><span className="studio-pending">待接入 M2 · 当前仅收集本地上下文</span></div>
-        <div className="studio-tools"><span className="studio-muted">本地已注册工具</span><div>{['serial_read', 'serial_status', 'lvgl_generate'].map(tool => <code className="studio-badge" key={tool}>{tool}</code>)}</div></div>
+        <div className="studio-tools"><span className="studio-muted">本地已注册工具</span><div>{['serial_read', 'serial_status', 'lvgl_generate', 'eda_inspect_project', 'eda_circuit_audit'].map(tool => <code className="studio-badge" key={tool}>{tool}</code>)}</div></div>
         <div className="studio-acp-feed">
           {cards.length === 0 && <div className="studio-feed-empty"><StudioIcon id="agents" /><h3>把现场带入对话</h3><p>在控制台选择日志，点击「发送到对话」。真实数据片段会保留在这里，供复制到所选 Agent。</p><span>上下文仅保存在当前页面内存</span></div>}
           {cards.map(card => <article className="studio-context-card" key={card.id}><div className="studio-card-heading"><span>CONTEXT / {card.workspace.toUpperCase()} / #{card.id}</span><button aria-label={`复制上下文 ${card.id}`} onClick={() => { void copy(card.text) }}>复制</button></div><span className="studio-muted">{ACP_AGENTS.find(a => a.id === card.agentId)?.label}</span><pre>{card.text}</pre></article>)}

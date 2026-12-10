@@ -23,7 +23,7 @@
 
 - [x] **T1.1（P0）** 在 `packages/eda-bridge` 实现 `.eprj3` 真实解析器（`record-stream.ts` + `eprj3-parser.ts`），输出符合 `spec/api.md` 的 `HardwareContextGraph`（已通过 F-555 真样本 25 器件 / 18 网络与黄金 PADS 网表 100% 交叉断言，无 PCB 数据也可仅凭原理图几何重建全量网表，并支持 `BOARD` mil 路径板框提取）
 - [x] **T1.2（P0）** 实现 `sliceSubgraph` 子图切片器（按电源/UART/I2C/SPI/USB/屏幕切片控制上下文体积）
-- [/] **T1.3（P0）** 原子事务与 CLI 适配：已完成 `createSnapshot` / `rollbackSnapshot`（SHA-256 逐字节校验还原）及 `CliRunner`（`doctor` / `validateSourceFile`）；待补齐真实 `applyEcoPatch` 写回与 ERC/DRC 闭环
+- [x] **T1.3（P0）** 原子事务与 CLI 适配已完成：`createSnapshot` / `rollbackSnapshot`（SHA-256 校验、Windows 文件锁重试）、`CliRunner`（`doctor` / `validateSourceFile` / `runErc` / `runDrc`）、真实 `.eprj3` 源文件 ECO 编辑器（`update_param`、`add_annotation`；`swap_net` / `add_component` / `set_pcb_rule` 明确报 `UNSUPPORTED_OP`），以及“快照 → 修改 → `format validate`（仅错误阻断）→ ERC → 失败整体回滚”闭环，默认 dryRun。真机验证（JLCEDA Pro 4.1.126，F-555 副本）：ERC 得到 0 错误 / 1 警告（`ATTRMATCHCODE` C4、C5、R6），与黄金报告一致；R1 5.1kΩ → 12k 写回成功；ERC/DRC 前先打开文档，检查会话以 `--destroy` 关闭，无会话残留。`swap_net` 等待后续。
 - [x] **T1.4（P0）** 实现 6 条确定性语义级电路审查规则集（`UART_TX_RX_NOT_CROSSED`、`I2C_MISSING_PULLUP`、`CROSS_VOLTAGE_DOMAIN`、`MISSING_DECOUPLING_CAP`、`USB_MISSING_ESD`、`ESP32S3_OCTAL_PSRAM_CONFLICT`，14 项正反例单测全绿）
 - [ ] **T1.5（P0）** 使用本工具链与嘉立创 EDA 设计 **`OmniProbe-AI` v1 原理图与 PCB**（ESP32-S3 + CH343P + ST7789 + INA219 + 3 组故障跳线 + 预留 nRF52840 模组位），完成 ERC=0 / DRC=0 并**于 12 月底前发嘉立创打样/SMT**
 
@@ -33,7 +33,7 @@
 
 ## Milestone 2：开放 MCP Hub、3D 板壳与 BYO-Agent 路由（Week 3–4 · 12.22 – 01.04）
 
-- [ ] **T2.1（P0）** 在 `packages/mcp-hub` 实现标准 MCP Server（暴露 `eda_*`、`bom_select_components`、`layout_*`、`enclosure_*`、`firmware_gen_pins`、`hil_*`、`board_fault_diagnose`）
+- [/] **T2.1（P0）** 在 `packages/mcp-hub` 实现标准 MCP Server：已实现 5 个真实 EDA 工具（`eda_doctor`、`eda_inspect_project`、`eda_circuit_audit`、`eda_apply_eco`、`eda_rollback`）与 stdio 服务，默认 Dry-Run、结构化错误、快照与回滚复用真实 EdaBridge；模块化 `registerEdaTools` 为 T2.2/T2.3/M3 域工具插件接入做好准备。`bom_select_components`、`layout_*`、`enclosure_*`、`firmware_gen_pins`、`hil_*`、`board_fault_diagnose` 待后续实现，不注册伪工具。
 - [ ] **T2.2（P0）** 实现 `layout-mcp` 适配器：读写 PCB 规则/分区/DRC，并支持配置代理转发至外部第三方 Layout MCP Server
 - [ ] **T2.3（P0）** 实现 `enclosure-3d`：从 `.eprj3` 提取板框、Type-C、ST7789 屏幕窗口与排针 3D 坐标，生成精确参数化 `.scad`（及 `.stl` 导出与开孔偏差 `<0.2mm` 自动断言）+ 多模态产品外观效果图提示词/调用管线
 - [ ] **T2.4（P0）** 在 `packages/agent-router` 实现 6 阶段 BYO-Agent 路由配置、多厂商 OpenAI-Compatible Provider 抽象层与安全环境变量加载
@@ -48,7 +48,7 @@
 - [ ] **T3.2（P0）** 在 `packages/hil-core` 实现 **Virtual HIL 虚拟故障仿真桩**（覆盖 `uart_tx_rx_swapped`、`i2c_missing_pullup`、`power_rail_droop`、`baud_mismatch_garbage` 四类故障，显式标记 `backend: 'virtual'`）
 - [ ] **T3.3（P0）** 专项优化 `workbench` 软件侧 USB 模块：修复配置/端点与轮询问题、规范感知的 `bMaxPower`/端点核查、USB-CDC/Bulk 帧剖析、以及经显式会话授权的 `usb_inspect` / `usb_capture_read` 工具
 - [ ] **T3.4（P0）** 抽离/增强 `packages/lvgl-studio` 与 `firmware_gen_pins`：从 `OmniProbe-AI` `.eprj3` 自动生成 `board_pins.h` 与 ST7789 彩屏 LVGL 仪表盘代码，经真 LVGL 无头模拟器输出 PNG 快照
-- [ ] **T3.5（P0）** 在 `packages/workbench` 中新增 EDA 拓扑查看、语义电路审查、3D 板壳预览与故障反推 ECO 面板
+- [/] **T3.5（P0）** 在 `packages/workbench` 中新增 EDA 拓扑查看、语义电路审查、3D 板壳预览与故障反推 ECO 面板（已完成工业级 Studio Shell + 接入 `@omnilab-eda/eda-bridge`：`/eda/api/doctor`、`/eda/api/inspect`、`/eda/api/audit`、`eda_inspect_project` / `eda_circuit_audit` 工具与 `EdaPanel` 实时 `.eprj3` 网表/子图/BOM/6 规则审查；待接入 3D 板壳预览与故障反推 ECO）
 
 **M3 DoD**：零私有宿主依赖、不接硬件也能一键启动 `pnpm dev:web` / CLI 跑通完整“解析 → 生成 → Virtual HIL 故障捕获 → 反推修图 ECO”闭环。
 

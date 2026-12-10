@@ -40,6 +40,12 @@ it('runs doctor through the configured executable and reads the real run-mode re
   expect(await runner.doctor()).toEqual({connected:true,bridgeVersion:'4.1.126',versionMatch:true,runMode:'half_offline'})
   expect(executor.mock.calls[0][0]).toBe('D:/Program Files/LCEDA-Pro/lceda-pro.exe')
 })
+it('returns disconnected doctor status cleanly when desktop client is closed',async()=>{
+  const executor=vi.fn(async()=>({stdout:JSON.stringify({ok:true,value:{endpoint:'JLCEDAProf3d3d113',connected:false,bridgeVersion:null,versionMatch:null,resultChannel:null}}),stderr:''}))
+  const runner=new CliRunner({executable:'D:\\Program Files\\LCEDA-Pro\\lceda-pro.exe',executor})
+  expect(await runner.doctor()).toEqual({connected:false,bridgeVersion:'',versionMatch:false,runMode:'offline'})
+  expect(executor).toHaveBeenCalledTimes(1)
+})
 it('normalizes source paths and preserves validation problems instead of treating a completed command as PASS',async()=>{
   const executor=vi.fn(async()=>({stdout:JSON.stringify({ok:true,value:{ok:false,errorCount:1,warningCount:0,problems:[{line:3,field:'body',message:'invalid'}]}}),stderr:''}))
   const result=await new CliRunner({executor}).validateSourceFile('D:\\test\\a.esch2')
@@ -76,6 +82,6 @@ it('previews ECOs without writes and restores the whole project on editor or ERC
     await expect(bridge.applyEcoPatch(file,ops,{dryRun:false})).rejects.toThrow(/ERC/)
     expect(await readFile(file,'utf8')).toBe('{}')
     const unavailable=createEdaBridge()
-    await expect(unavailable.applyEcoPatch(file,ops,{dryRun:false})).rejects.toThrow(/adapter/)
+    await expect(unavailable.applyEcoPatch(file,ops,{dryRun:false})).rejects.toThrow(/target/)
   }finally{await rm(temp,{recursive:true,force:true})}
 })
